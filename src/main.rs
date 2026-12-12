@@ -6,10 +6,11 @@ mod write_problem;
 use crate::fetch_problem::fetch_problem;
 use anyhow::Result;
 use clap::Parser;
+use serde::{Deserialize, Serialize};
 use fetch_lang::find_lang;
 use inquire::{Confirm, CustomType, Select, Text};
-use std::fs;
 use toml_edit::{DocumentMut, value};
+use std::fs;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -21,9 +22,11 @@ struct Args {
     code: Option<u64>,
     #[arg(short, long)]
     lang: Option<String>,
+    #[arg(long)]
+    config: bool,
 }
 
-#[derive(serde::Deserialize)]
+#[derive(Serialize, Deserialize)]
 pub struct Config {
     pub directory: String,
     pub default_language: String,
@@ -36,6 +39,13 @@ fn main() -> Result<()> {
 
     let raw_text = std::fs::read_to_string("config.toml")?;
     let config: Config = toml::from_str(&raw_text)?;
+
+    if args.config {
+        println!("Config file: {}", config.directory);
+        println!("\n");
+        println!("{}", toml::to_string_pretty(&config)?);
+        return Ok(());
+    }
 
     let code = match args.code {
         Some(c) => c,
