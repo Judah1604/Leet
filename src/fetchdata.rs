@@ -1,5 +1,7 @@
+use crate::fetchlang::Lang;
 use anyhow::Result;
 use serde_json::{Value, json};
+use std::path::PathBuf;
 
 pub struct Problem {
     pub id: u64,
@@ -8,7 +10,7 @@ pub struct Problem {
     pub description: String,
 }
 
-pub fn fetch_data(code: u64, lang: &str) -> Result<Option<Problem>> {
+pub fn fetch_data(code: u64, lang: &&Lang) -> Result<Option<Problem>> {
     let Some(slug) = find_slug(code)? else {
         println!("No problem found with number {}", code);
         return Ok(None);
@@ -41,13 +43,22 @@ pub fn fetch_data(code: u64, lang: &str) -> Result<Option<Problem>> {
         Some(html) => html2text::from_read(html.as_bytes(), 80).unwrap(),
         None => "(description unavailable, probably a premium problem)".to_string(),
     };
-    let Some(snippet) = find_snippet(q, "javascript") else {
+    let Some(snippet) = find_snippet(q, &lang.slug) else {
         println!("No Javascript snippet available for this leetcode");
         return Ok(None);
     };
-    match write_problem(code, &slug, title, difficulty, &description, &snippet, "js") {
-        Ok(ok) => {
-            println!("Writing to file... {:?}", ok);
+    match write_problem(
+        code,
+        &slug,
+        title,
+        difficulty,
+        &description,
+        &snippet,
+        &lang.ext,
+        &lang.comment,
+    ) {
+        Ok(_ok) => {
+            println!("Writing to file...");
         }
         Err(err) => {
             println!("Error found in writing to file! {}", err);
@@ -111,9 +122,9 @@ fn find_snippet(q: &Value, lang: &str) -> Option<String> {
         .map(String::from)
 }
 
-fn as_comment(text: &str) -> String {
+fn as_comment(text: &str, prefix: &str) -> String {
     text.lines()
-        .map(|l| format!("// {l}"))
+        .map(|l| format!("{prefix} {l}"))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -126,20 +137,23 @@ fn write_problem(
     description: &str,
     snippet: &str,
     ext: &str,
+    comment: &str,
 ) -> std::io::Result<()> {
-    std::fs::create_dir_all("problems")?;
-    let path = format!("problems/{id:04}-{slug}.{ext}");
+    let dir = PathBuf::from("C:/Users/HP/Documents/GitHub/LeetCode");
+    std::fs::create_dir_all(&dir)?;
+    
+    let path = dir.join(format!("{id:04}-{slug}.{ext}"));
 
-    if std::path::Path::new(&path).exists() {
-        println!("{path} already exists, not overwriting");
+    if path.exists() {
+        println!("{:?} already exists, not overwriting", path);
         return Ok(());
     }
 
     let contents = format!(
-        "// {id}. {title} [{difficulty}]\n// https://leetcode.com/problems/{slug}/\n//\n{}\n\n{snippet}\n",
-        as_comment(description)
+        "{comment} {id}. {title} [{difficulty}]\n{comment} https://leetcode.com/problems/{slug}/\n{comment}\n{}\n\n{snippet}\n",
+        as_comment(description, comment)
     );
     std::fs::write(&path, contents)?;
-    println!("Created {path}");
+    println!("Created {:?}", path);
     Ok(())
 }

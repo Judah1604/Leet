@@ -1,8 +1,10 @@
 mod fetchdata;
+mod fetchlang;
 
 use crate::fetchdata::fetch_data;
 use anyhow::Result;
 use clap::Parser;
+use fetchlang::find_lang;
 use inquire::{CustomType, Select};
 // use serde::{Deserialize, Serialize};
 // use std::path::PathBuf;
@@ -23,6 +25,8 @@ struct Args {
     code: Option<u64>,
     #[arg(short, long)]
     lang: Option<String>,
+    #[arg(short, long)]
+    dir: Option<String>,
 }
 
 fn main() -> Result<()> {
@@ -35,11 +39,15 @@ fn main() -> Result<()> {
             .prompt()?,
     };
 
-    let lang = match args.lang {
+    let lang_slug = match args.lang {
         Some(l) => l,
-        None => Select::new("Language?", vec!["javascript", "rust", "python3", "cpp"])
+        None => Select::new("Language?", vec!["javascript", "rust", "python3", "c++", "java", "golang", "c" ])
             .prompt()?
             .to_string(),
+    };
+
+    let Some(lang) = find_lang(&lang_slug) else {
+        anyhow::bail!("Unsupported language: {lang_slug}");
     };
 
     println!("Fetching data for ID: {}", code);
@@ -52,7 +60,6 @@ fn main() -> Result<()> {
 
             println!("Description:");
             println!("{}", problem.description);
-            println!("\n This problem  would be written in a file.");
         }
         None => {
             println!("Problem {} not found.", code);
