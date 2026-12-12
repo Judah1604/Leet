@@ -1,5 +1,5 @@
-use std::path::PathBuf;
 use crate::open_zed::open_in_zed;
+use std::path::PathBuf;
 
 pub fn write_problem(
     id: u64,

@@ -2,13 +2,6 @@ use crate::{fetch_lang::Lang, write_problem::write_problem};
 use anyhow::Result;
 use serde_json::{Value, json};
 
-pub struct Problem {
-    pub id: u64,
-    pub title: String,
-    pub difficulty: String,
-    pub description: String,
-}
-
 const LIST_QUERY: &str = r#"
 query problemsetQuestionList($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
   problemsetQuestionList: questionList(categorySlug: $categorySlug, limit: $limit, skip: $skip, filters: $filters) {
@@ -16,10 +9,17 @@ query problemsetQuestionList($categorySlug: String, $limit: Int, $skip: Int, $fi
   }
 }"#;
 
-pub fn fetch_data(code: u64, lang: &&Lang, openzed_bool: bool) -> Result<Option<Problem>> {
+pub fn fetch_problem(
+    code: u64,
+    lang: &&Lang,
+    openzed_bool: bool,
+    show_descrip: bool,
+) -> Result<()> {
+    println!("Fetching data for ID: {}", code);
+
     let Some(slug) = find_slug(code)? else {
         println!("No problem found with number {}", code);
-        return Ok(None);
+        return Ok(());
     };
 
     let questiondata_query = r#"
@@ -41,7 +41,7 @@ pub fn fetch_data(code: u64, lang: &&Lang, openzed_bool: bool) -> Result<Option<
 
     let Some(title) = q["title"].as_str() else {
         println!("Failed to parse problem details.");
-        return Ok(None);
+        return Ok(());
     };
 
     let difficulty = q["difficulty"].as_str().unwrap_or("Unknown");
@@ -51,10 +51,18 @@ pub fn fetch_data(code: u64, lang: &&Lang, openzed_bool: bool) -> Result<Option<
     };
     let Some(snippet) = find_snippet(q, &lang.slug) else {
         println!("No Javascript snippet available for this leetcode");
-        return Ok(None);
+        return Ok(());
     };
 
-    
+    println!("\nFound LeetCode problem!\n");
+    println!("  #{} — {}", code, title);
+    println!("  Difficulty: {}\n", difficulty);
+
+    if show_descrip {
+        println!("Description:");
+        println!("{}", description);
+    }
+
     match write_problem(
         code,
         &slug,
@@ -74,12 +82,7 @@ pub fn fetch_data(code: u64, lang: &&Lang, openzed_bool: bool) -> Result<Option<
         }
     }
 
-    Ok(Some(Problem {
-        id: code,
-        title: title.to_string(),
-        difficulty: difficulty.to_string(),
-        description: description,
-    }))
+    Ok(())
 }
 
 fn find_slug(id: u64) -> Result<Option<String>> {
