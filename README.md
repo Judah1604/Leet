@@ -19,6 +19,24 @@ cargo build --release
 
 The compiled binary will be available at `target/release/lc`. You can move it to a directory in your system PATH for global access, or run it directly from the target directory.
 
+## Configuration
+
+Leet uses a `config.toml` file to manage your default preferences. Create this file in the root of the project (or where you run the command) to customize your workflow.
+
+Example `config.toml`:
+
+```toml
+directory = "C:/Users/HP/Documents/GitHub/LeetCode"
+default_language = "javascript"
+show_description = false
+open_in_zed = true
+```
+
+- **directory**: The path where problem files will be saved.
+- **default_language**: The programming language used when skipping interactive prompts.
+- **show_description**: Whether to print the problem description to the terminal after fetching.
+- **open_in_zed**: Whether to automatically open the generated file in the Zed editor.
+
 ## Usage
 
 Run the `lc` command followed by a LeetCode problem number. The tool will prompt you to select a programming language and configure output options through an interactive interface.
@@ -33,11 +51,18 @@ If you prefer to specify arguments directly via the command line, you can use fl
 ./target/release/lc 1 --lang rust
 ```
 
+When running without flags, the CLI guides you through:
+1. Entering the problem number.
+2. Confirming if you want to use the previous configuration from `config.toml`.
+3. Selecting a language if not using defaults.
+4. Choosing whether to show the description in the terminal.
+5. Deciding whether to open the file in Zed.
+
 The tool performs the following actions:
 1. Queries the LeetCode GraphQL API for the problem metadata.
 2. Converts the HTML problem description into plain text.
 3. Creates a new file in your configured directory with the problem title, difficulty, description, and language-specific boilerplate code.
-4. Optionally opens the new file in the Zed editor if enabled.
+4. Optionally opens the new file in the Zed code editor if enabled.
 
 ## Features
 
@@ -47,6 +72,7 @@ The tool performs the following actions:
 - **Interactive CLI**: Uses intuitive prompts to guide you through language selection and configuration.
 - **Editor Integration**: Automatically opens the generated file in the Zed code editor.
 - **Local Caching Prevention**: Checks for existing files to prevent overwriting previous work.
+- **Configurable Defaults**: Use `config.toml` to set your preferred directory, language, and behavior.
 
 ## Technologies Used
 
@@ -58,6 +84,7 @@ The tool performs the following actions:
 | [Serde](https://crates.io/crates/serde) | Framework for serializing and deserializing JSON data. |
 | [Inquire](https://crates.io/crates/inquire) | Library for building interactive terminal prompts. |
 | [Html2Text](https://crates.io/crates/html2text) | Converts HTML content into readable plain text. |
+| [Toml](https://crates.io/crates/toml) | Parses configuration files for default settings. |
 
 ## Author Info
 
