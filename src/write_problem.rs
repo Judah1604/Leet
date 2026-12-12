@@ -11,8 +11,9 @@ pub fn write_problem(
     ext: &str,
     comment: &str,
     openzed_bool: bool,
+    folder_path: &str
 ) -> std::io::Result<()> {
-    let dir = PathBuf::from("C:/Users/HP/Documents/GitHub/LeetCode");
+    let dir = PathBuf::from(folder_path);
     std::fs::create_dir_all(&dir)?;
 
     let path = dir.join(format!("{id:04}-{slug}.{ext}"));

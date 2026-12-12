@@ -14,7 +14,9 @@ pub fn fetch_problem(
     lang: &&Lang,
     openzed_bool: bool,
     show_descrip: bool,
+    folder_path: String
 ) -> Result<()> {
+    
     println!("Fetching data for ID: {}", code);
 
     let Some(slug) = find_slug(code)? else {
@@ -73,6 +75,7 @@ pub fn fetch_problem(
         &lang.ext,
         &lang.comment,
         openzed_bool,
+        &folder_path
     ) {
         Ok(_ok) => {
             println!(" ");

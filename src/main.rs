@@ -7,7 +7,9 @@ use crate::fetch_problem::fetch_problem;
 use anyhow::Result;
 use clap::Parser;
 use fetch_lang::find_lang;
-use inquire::{Confirm, CustomType, Select};
+use inquire::{Confirm, CustomType, Select, Text};
+use std::fs;
+use toml_edit::{DocumentMut, value};
 
 #[derive(Parser, Debug)]
 #[command(
@@ -51,7 +53,7 @@ fn main() -> Result<()> {
             anyhow::bail!("Unsupported language: {0}", config.default_language);
         };
 
-        match fetch_problem(code, &lang, config.open_in_zed, config.show_description) {
+        match fetch_problem(code, &lang, config.open_in_zed, config.show_description, config.directory) {
             Ok(d) => d,
             Err(_) => {
                 println!("Error occured in fetching problem!");
@@ -59,6 +61,11 @@ fn main() -> Result<()> {
             }
         };
     } else {
+        let dir_slug = Text::new("New Directory?")
+            .with_placeholder("eg: C:/Users/HP/Documents/GitHub/LeetCode")
+            .with_help_message("Press Enter to submit")
+            .prompt()?;
+
         let lang_slug = match args.lang {
             Some(l) => l,
             None => Select::new(
@@ -89,13 +96,21 @@ fn main() -> Result<()> {
             .with_default(true)
             .prompt()?;
 
-        match fetch_problem(code, &lang, openzed_bool, descrip_slug) {
+        match fetch_problem(code, &lang, openzed_bool, descrip_slug, dir_slug) {
             Ok(d) => d,
             Err(_) => {
                 println!("Error occured in fetching problem!");
                 return Ok(());
             }
         }
+
+        let mut doc = raw_text.parse::<DocumentMut>()?;
+
+        doc["show_description"] = value(descrip_slug);
+        doc["default_language"] = value(lang_slug);
+        doc["open_in_zed"] = value(openzed_bool);
+
+        fs::write("config.toml", doc.to_string())?;
     }
 
     Ok(())
