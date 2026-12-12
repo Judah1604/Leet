@@ -1,25 +1,20 @@
-use crate::{fetch_lang::Lang, write_problem::write_problem};
+use crate::{cache, fetch_lang::Lang, write_problem::write_problem};
 use anyhow::Result;
 use serde_json::{Value, json};
-
-const LIST_QUERY: &str = r#"
-query problemsetQuestionList($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
-  problemsetQuestionList: questionList(categorySlug: $categorySlug, limit: $limit, skip: $skip, filters: $filters) {
-    questions: data { frontendQuestionId: questionFrontendId titleSlug }
-  }
-}"#;
+use std::time::Duration;
 
 pub fn fetch_problem(
     code: u64,
     lang: &&Lang,
     openzed_bool: bool,
     show_descrip: bool,
-    folder_path: String
+    folder_path: String,
+    force_update: bool,
 ) -> Result<()> {
     
     println!("Fetching data for ID: {}", code);
 
-    let Some(slug) = find_slug(code)? else {
+    let Some(slug) = find_slug(code, force_update)? else {
         println!("No problem found with number {}", code);
         return Ok(());
     };
@@ -88,30 +83,38 @@ pub fn fetch_problem(
     Ok(())
 }
 
-fn find_slug(id: u64) -> Result<Option<String>> {
-    let wanted = id.to_string();
-    let mut skip = 0;
-    loop {
-        let resp = gql(
-            LIST_QUERY,
-            json!({ "categorySlug": "", "skip": skip, "limit": 100, "filters": {} }),
-        )?;
-        let Some(questions) = resp["data"]["problemsetQuestionList"]["questions"].as_array() else {
-            return Ok(None);
-        };
-        if questions.is_empty() {
-            return Ok(None); // ran out of problems
-        }
-        for q in questions {
-            if q["frontendQuestionId"] == wanted.as_str() {
-                return Ok(q["titleSlug"].as_str().map(String::from));
+/// Don't re-download for an unknown id if the cache is newer than this.
+const RECENT_REFRESH: Duration = Duration::from_secs(60 * 60);
+
+/// Looks up a problem's slug in the local cache. The full list is downloaded
+/// once if the cache is missing, `force_update` is set, or the id might be a
+/// newly released problem (above the highest cached id, and the cache wasn't
+/// refreshed within the last hour).
+fn find_slug(id: u64, force_update: bool) -> Result<Option<String>> {
+    let lookup = |problems: &[cache::ProblemSummary]| {
+        problems.iter().find(|p| p.id == id).map(|p| p.slug.clone())
+    };
+
+    if !force_update {
+        if let Some(problems) = cache::load_cache() {
+            if let Some(slug) = lookup(&problems) {
+                return Ok(Some(slug));
             }
+            // Ids are sequential, so a gap below the max isn't a new problem.
+            let max_id = problems.iter().map(|p| p.id).max().unwrap_or(0);
+            let recently_refreshed = cache::cache_age().is_some_and(|age| age < RECENT_REFRESH);
+            if id <= max_id || recently_refreshed {
+                return Ok(None);
+            }
+            println!("Problem {id} not in local cache.");
         }
-        skip += 100;
     }
+
+    let problems = cache::refresh_cache()?;
+    Ok(lookup(&problems))
 }
 
-fn gql(query: &str, variables: Value) -> Result<Value> {
+pub fn gql(query: &str, variables: Value) -> Result<Value> {
     let text = reqwest::blocking::Client::new()
         .post("https://leetcode.com/graphql/")
         .header("Content-Type", "application/json")

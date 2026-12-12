@@ -51,6 +51,14 @@ If you prefer to specify arguments directly via the command line, you can use fl
 ./target/release/lc 1 --lang rust
 ```
 
+### Flags
+
+| Flag | Description |
+| :--- | :--- |
+| `--lang <LANG>` | Language to use when not reusing the previous configuration. |
+| `--config` | Print the current configuration and exit. |
+| `--update` | Refresh the local problem list cache. On its own (`lc --update`) it refreshes, prints how many problems were cached, and exits. With a problem number (`lc 1 --update`) it refreshes before looking the problem up. |
+
 When running without flags, the CLI guides you through:
 1. Entering the problem number.
 2. Confirming if you want to use the previous configuration from `config.toml`.
@@ -59,10 +67,23 @@ When running without flags, the CLI guides you through:
 5. Deciding whether to open the file in Zed.
 
 The tool performs the following actions:
-1. Queries the LeetCode GraphQL API for the problem metadata.
+1. Looks up the problem number in the local cache (see [Caching](#caching)), then queries the LeetCode GraphQL API for the problem metadata.
 2. Converts the HTML problem description into plain text.
 3. Creates a new file in your configured directory with the problem title, difficulty, description, and language-specific boilerplate code.
 4. Optionally opens the new file in the Zed code editor if enabled.
+
+## Caching
+
+LeetCode's API looks problems up by slug (e.g. `two-sum`), not by number. To translate a number into a slug without paging through the whole problem list every time, Leet keeps a local copy of the list (id, slug, and title for every problem).
+
+- **Location**: `problems.json` inside an `lc` folder in your OS cache directory:
+  - Windows: `%LOCALAPPDATA%\lc\problems.json`
+  - macOS: `~/Library/Caches/lc/problems.json`
+  - Linux: `~/.cache/lc/problems.json`
+- **First run**: The full list is downloaded once (a few thousand problems, fetched 100 at a time) and saved.
+- **Afterwards**: Lookups are read from the cache, so only the problem itself is fetched from LeetCode.
+- **New problems**: If a number is higher than any cached problem, Leet assumes it's newly released and refreshes the list automatically. To avoid repeated downloads on typos, this auto-refresh is skipped if the cache was updated within the last hour, and numbers at or below the highest cached one never trigger it. Use `--update` to force a refresh.
+- **Manual refresh**: Run `lc --update` at any time. A missing or corrupt cache file is simply rebuilt, so deleting it is always safe.
 
 ## Features
 
@@ -71,7 +92,8 @@ The tool performs the following actions:
 - **Multi-Language Support**: Supports JavaScript, TypeScript, Rust, Python, C++, Java, Go, and C.
 - **Interactive CLI**: Uses intuitive prompts to guide you through language selection and configuration.
 - **Editor Integration**: Automatically opens the generated file in the Zed code editor.
-- **Local Caching Prevention**: Checks for existing files to prevent overwriting previous work.
+- **Overwrite Protection**: Checks for existing files to prevent overwriting previous work.
+- **Local Problem Cache**: Stores the problem list locally so number lookups don't hit the network (see [Caching](#caching)).
 - **Configurable Defaults**: Use `config.toml` to set your preferred directory, language, and behavior.
 
 ## Technologies Used

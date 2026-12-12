@@ -1,3 +1,4 @@
+mod cache;
 mod fetch_lang;
 mod fetch_problem;
 mod open_zed;
@@ -24,6 +25,8 @@ struct Args {
     lang: Option<String>,
     #[arg(long)]
     config: bool,
+    #[arg(long)]
+    update: bool,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -36,6 +39,12 @@ pub struct Config {
 
 fn main() -> Result<()> {
     let args = Args::parse();
+
+    if args.update && args.code.is_none() {
+        let problems = cache::refresh_cache()?;
+        println!("Cached {} problems.", problems.len());
+        return Ok(());
+    }
 
     let raw_text = std::fs::read_to_string("config.toml")?;
     let config: Config = toml::from_str(&raw_text)?;
@@ -63,7 +72,7 @@ fn main() -> Result<()> {
             anyhow::bail!("Unsupported language: {0}", config.default_language);
         };
 
-        match fetch_problem(code, &lang, config.open_in_zed, config.show_description, config.directory) {
+        match fetch_problem(code, &lang, config.open_in_zed, config.show_description, config.directory, args.update) {
             Ok(d) => d,
             Err(_) => {
                 println!("Error occured in fetching problem!");
@@ -106,7 +115,7 @@ fn main() -> Result<()> {
             .with_default(true)
             .prompt()?;
 
-        match fetch_problem(code, &lang, openzed_bool, descrip_slug, dir_slug) {
+        match fetch_problem(code, &lang, openzed_bool, descrip_slug, dir_slug, args.update) {
             Ok(d) => d,
             Err(_) => {
                 println!("Error occured in fetching problem!");
