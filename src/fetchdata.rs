@@ -1,4 +1,4 @@
-use crate::fetchlang::Lang;
+use crate::{fetchlang::Lang, openzed::open_in_zed};
 use anyhow::Result;
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -10,7 +10,7 @@ pub struct Problem {
     pub description: String,
 }
 
-pub fn fetch_data(code: u64, lang: &&Lang) -> Result<Option<Problem>> {
+pub fn fetch_data(code: u64, lang: &&Lang, openzed_bool: bool) -> Result<Option<Problem>> {
     let Some(slug) = find_slug(code)? else {
         println!("No problem found with number {}", code);
         return Ok(None);
@@ -56,9 +56,10 @@ pub fn fetch_data(code: u64, lang: &&Lang) -> Result<Option<Problem>> {
         &snippet,
         &lang.ext,
         &lang.comment,
+        openzed_bool
     ) {
         Ok(_ok) => {
-            println!("Writing to file...");
+            println!(" ");
         }
         Err(err) => {
             println!("Error found in writing to file! {}", err);
@@ -138,14 +139,15 @@ fn write_problem(
     snippet: &str,
     ext: &str,
     comment: &str,
+    openzed_bool: bool
 ) -> std::io::Result<()> {
     let dir = PathBuf::from("C:/Users/HP/Documents/GitHub/LeetCode");
     std::fs::create_dir_all(&dir)?;
-    
+
     let path = dir.join(format!("{id:04}-{slug}.{ext}"));
 
     if path.exists() {
-        println!("{:?} already exists, not overwriting", path);
+        println!("{} already exists, not overwriting", path.display());
         return Ok(());
     }
 
@@ -153,7 +155,14 @@ fn write_problem(
         "{comment} {id}. {title} [{difficulty}]\n{comment} https://leetcode.com/problems/{slug}/\n{comment}\n{}\n\n{snippet}\n",
         as_comment(description, comment)
     );
+    println!("Writing file at {}", path.display());
     std::fs::write(&path, contents)?;
-    println!("Created {:?}", path);
+
+    if openzed_bool {
+
+    open_in_zed(&path);
+    }
+
+
     Ok(())
 }
