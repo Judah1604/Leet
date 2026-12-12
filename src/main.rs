@@ -1,11 +1,12 @@
-mod fetchdata;
-mod fetchlang;
-mod openzed;
+mod fetch_lang;
+mod fetch_problem;
+mod open_zed;
+mod write_problem;
 
-use crate::fetchdata::fetch_data;
+use crate::fetch_problem::fetch_data;
 use anyhow::Result;
 use clap::Parser;
-use fetchlang::find_lang;
+use fetch_lang::find_lang;
 use inquire::{Confirm, CustomType, Select};
 
 #[derive(Parser, Debug)]
@@ -17,7 +18,7 @@ use inquire::{Confirm, CustomType, Select};
 struct Args {
     code: Option<u64>,
     #[arg(short, long)]
-    lang: Option<String>
+    lang: Option<String>,
 }
 
 fn main() -> Result<()> {
@@ -55,7 +56,7 @@ fn main() -> Result<()> {
     let decrip_slug = Confirm::new("Show description after fetching?")
         .with_default(true)
         .prompt()?;
-    
+
     let openzed_bool = Confirm::new("Open file in Zed?")
         .with_default(true)
         .prompt()?;

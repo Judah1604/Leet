@@ -1,7 +1,6 @@
-use crate::{fetchlang::Lang, openzed::open_in_zed};
+use crate::{fetch_lang::Lang, write_problem::write_problem};
 use anyhow::Result;
 use serde_json::{Value, json};
-use std::path::PathBuf;
 
 pub struct Problem {
     pub id: u64,
@@ -9,6 +8,13 @@ pub struct Problem {
     pub difficulty: String,
     pub description: String,
 }
+
+const LIST_QUERY: &str = r#"
+query problemsetQuestionList($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
+  problemsetQuestionList: questionList(categorySlug: $categorySlug, limit: $limit, skip: $skip, filters: $filters) {
+    questions: data { frontendQuestionId: questionFrontendId titleSlug }
+  }
+}"#;
 
 pub fn fetch_data(code: u64, lang: &&Lang, openzed_bool: bool) -> Result<Option<Problem>> {
     let Some(slug) = find_slug(code)? else {
@@ -47,6 +53,8 @@ pub fn fetch_data(code: u64, lang: &&Lang, openzed_bool: bool) -> Result<Option<
         println!("No Javascript snippet available for this leetcode");
         return Ok(None);
     };
+
+    
     match write_problem(
         code,
         &slug,
@@ -56,7 +64,7 @@ pub fn fetch_data(code: u64, lang: &&Lang, openzed_bool: bool) -> Result<Option<
         &snippet,
         &lang.ext,
         &lang.comment,
-        openzed_bool
+        openzed_bool,
     ) {
         Ok(_ok) => {
             println!(" ");
@@ -73,13 +81,6 @@ pub fn fetch_data(code: u64, lang: &&Lang, openzed_bool: bool) -> Result<Option<
         description: description,
     }))
 }
-
-const LIST_QUERY: &str = r#"
-query problemsetQuestionList($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
-  problemsetQuestionList: questionList(categorySlug: $categorySlug, limit: $limit, skip: $skip, filters: $filters) {
-    questions: data { frontendQuestionId: questionFrontendId titleSlug }
-  }
-}"#;
 
 fn find_slug(id: u64) -> Result<Option<String>> {
     let wanted = id.to_string();
@@ -121,48 +122,4 @@ fn find_snippet(q: &Value, lang: &str) -> Option<String> {
         .find(|s| s["langSlug"] == lang)
         .and_then(|s| s["code"].as_str())
         .map(String::from)
-}
-
-fn as_comment(text: &str, prefix: &str) -> String {
-    text.lines()
-        .map(|l| format!("{prefix} {l}"))
-        .collect::<Vec<_>>()
-        .join("\n")
-}
-
-fn write_problem(
-    id: u64,
-    slug: &str,
-    title: &str,
-    difficulty: &str,
-    description: &str,
-    snippet: &str,
-    ext: &str,
-    comment: &str,
-    openzed_bool: bool
-) -> std::io::Result<()> {
-    let dir = PathBuf::from("C:/Users/HP/Documents/GitHub/LeetCode");
-    std::fs::create_dir_all(&dir)?;
-
-    let path = dir.join(format!("{id:04}-{slug}.{ext}"));
-
-    if path.exists() {
-        println!("{} already exists, not overwriting", path.display());
-        return Ok(());
-    }
-
-    let contents = format!(
-        "{comment} {id}. {title} [{difficulty}]\n{comment} https://leetcode.com/problems/{slug}/\n{comment}\n{}\n\n{snippet}\n",
-        as_comment(description, comment)
-    );
-    println!("Writing file at {}", path.display());
-    std::fs::write(&path, contents)?;
-
-    if openzed_bool {
-
-    open_in_zed(&path);
-    }
-
-
-    Ok(())
 }
