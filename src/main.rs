@@ -62,8 +62,6 @@ fn main() -> Result<()> {
 
     println!("Fetching data for ID: {}", code);
 
-    println!("{}", decrip_slug);
-
     match fetch_data(code, &lang, openzed_bool)? {
         Some(problem) => {
             println!("\nFound LeetCode problem!\n");
