@@ -21,7 +21,13 @@ The compiled binary will be available at `target/release/lc`. You can move it to
 
 ## Configuration
 
-Leet uses a `config.toml` file to manage your default preferences. Create this file in the root of the project (or where you run the command) to customize your workflow.
+Leet stores your default preferences in a `config.toml` file in your OS config directory, so `lc` works from any folder:
+
+- Windows: `%APPDATA%\lc\config.toml`
+- macOS: `~/Library/Application Support/lc/config.toml`
+- Linux: `~/.config/lc/config.toml`
+
+You don't need to create it by hand. The first time you run `lc`, it asks for your problems folder, default language, and display options, then saves them there. Run `lc --config` to see the file's location and current settings.
 
 Example `config.toml`:
 
@@ -61,7 +67,7 @@ If you prefer to specify arguments directly via the command line, you can use fl
 
 When running without flags, the CLI guides you through:
 1. Entering the problem number.
-2. Confirming if you want to use the previous configuration from `config.toml`.
+2. Confirming if you want to use the previous configuration from `config.toml` (on first run, setting it up instead).
 3. Selecting a language if not using defaults.
 4. Choosing whether to show the description in the terminal.
 5. Deciding whether to open the file in Zed.

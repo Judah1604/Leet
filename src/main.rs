@@ -1,17 +1,16 @@
 mod cache;
+mod config;
 mod fetch_lang;
 mod fetch_problem;
 mod open_zed;
 mod write_problem;
 
 use crate::fetch_problem::fetch_problem;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::Parser;
-use serde::{Deserialize, Serialize};
 use fetch_lang::find_lang;
 use inquire::{Confirm, CustomType, Select, Text};
 use toml_edit::{DocumentMut, value};
-use std::fs;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -29,14 +28,6 @@ struct Args {
     update: bool,
 }
 
-#[derive(Serialize, Deserialize)]
-pub struct Config {
-    pub directory: String,
-    pub default_language: String,
-    pub show_description: bool,
-    pub open_in_zed: bool,
-}
-
 fn main() -> Result<()> {
     let args = Args::parse();
 
@@ -46,15 +37,26 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
-    let raw_text = std::fs::read_to_string("config.toml")?;
-    let config: Config = toml::from_str(&raw_text)?;
+    let config_path = config::config_path()?;
+    let loaded = config::load_config(&config_path)?;
 
     if args.config {
-        println!("Config file: {}", config.directory);
-        println!("\n");
-        println!("{}", toml::to_string_pretty(&config)?);
+        println!("Config file: {}", config_path.display());
+        match &loaded {
+            Some((config, _)) => println!("\n{}", toml::to_string_pretty(config)?),
+            None => println!("\nNo config yet. Run `lc` to set one up."),
+        }
         return Ok(());
     }
+
+    let (config, raw_text, first_run) = match loaded {
+        Some((config, raw)) => (config, raw, false),
+        None => {
+            let config = config::first_run_setup(&config_path)?;
+            let raw = toml::to_string_pretty(&config)?;
+            (config, raw, true)
+        }
+    };
 
     let code = match args.code {
         Some(c) => c,
@@ -63,9 +65,11 @@ fn main() -> Result<()> {
             .prompt()?,
     };
 
-    let config_slug = Confirm::new("Use previous configuration?")
-        .with_default(true)
-        .prompt()?;
+    // Settings were just chosen during first-run setup, so don't ask again.
+    let config_slug = first_run
+        || Confirm::new("Use previous configuration?")
+            .with_default(true)
+            .prompt()?;
 
     if config_slug {
         let Some(lang) = find_lang(&config.default_language) else {
@@ -74,8 +78,8 @@ fn main() -> Result<()> {
 
         match fetch_problem(code, &lang, config.open_in_zed, config.show_description, config.directory, args.update) {
             Ok(d) => d,
-            Err(_) => {
-                println!("Error occured in fetching problem!");
+            Err(e) => {
+                println!("Error occurred in fetching problem: {e:#}");
                 return Ok(());
             }
         };
@@ -87,19 +91,8 @@ fn main() -> Result<()> {
 
         let lang_slug = match args.lang {
             Some(l) => l,
-            None => Select::new(
-                "Language?",
-                vec![
-                    "javascript",
-                    "rust",
-                    "python3",
-                    "cpp",
-                    "java",
-                    "golang",
-                    "c",
-                ],
-            )
-            .prompt()?
+            None => Select::new("Language?", config::LANGUAGE_CHOICES.to_vec())
+                .prompt()?
             .to_string(),
         };
 
@@ -117,19 +110,21 @@ fn main() -> Result<()> {
 
         match fetch_problem(code, &lang, openzed_bool, descrip_slug, dir_slug, args.update) {
             Ok(d) => d,
-            Err(_) => {
-                println!("Error occured in fetching problem!");
+            Err(e) => {
+                println!("Error occurred in fetching problem: {e:#}");
                 return Ok(());
             }
         }
 
-        let mut doc = raw_text.parse::<DocumentMut>()?;
+        let mut doc = raw_text
+            .parse::<DocumentMut>()
+            .with_context(|| format!("Couldn't parse {}", config_path.display()))?;
 
         doc["show_description"] = value(descrip_slug);
         doc["default_language"] = value(lang_slug);
         doc["open_in_zed"] = value(openzed_bool);
 
-        fs::write("config.toml", doc.to_string())?;
+        config::write_config_text(&config_path, &doc.to_string())?;
     }
 
     Ok(())
