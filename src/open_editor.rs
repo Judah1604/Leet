@@ -1,7 +1,7 @@
+use crate::fetch_editor::Editor;
 use std::process::Command;
 use std::thread;
 use std::time::Duration;
-use crate::fetch_editor::Editor;
 
 pub fn open_in_editor(path: &std::path::Path, editor: &Editor) {
     let editor_name = capitalize(editor.slug);
@@ -9,9 +9,16 @@ pub fn open_in_editor(path: &std::path::Path, editor: &Editor) {
 
     thread::sleep(Duration::from_secs(2));
 
-    match Command::new(&editor.command).args(editor.args).arg(path).spawn() {
+    match Command::new(&editor.command)
+        .args(editor.args)
+        .arg(path)
+        .spawn()
+    {
         Ok(_) => {}
-        Err(e) => println!("Couldn't open {editor_name} ({e}). Is `{}` on your PATH?", editor.command),
+        Err(e) => println!(
+            "Couldn't open {editor_name} ({e}). Is `{}` on your PATH?",
+            editor.command
+        ),
     }
 }
 

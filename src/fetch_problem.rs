@@ -10,9 +10,8 @@ pub fn fetch_problem(
     show_descrip: bool,
     folder_path: String,
     force_update: bool,
-    editor: &Editor
+    editor: &Editor,
 ) -> Result<()> {
-    
     println!("Fetching data for ID: {}", code);
 
     let Some(slug) = find_slug(code, force_update)? else {
@@ -72,7 +71,7 @@ pub fn fetch_problem(
         &lang.comment,
         open_editor_bool,
         &editor,
-        &folder_path
+        &folder_path,
     ) {
         Ok(_ok) => {
             println!(" ");

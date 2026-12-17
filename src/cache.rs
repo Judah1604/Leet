@@ -52,8 +52,7 @@ pub fn fetch_all_problems() -> Result<Vec<ProblemSummary>> {
             LIST_QUERY,
             json!({ "categorySlug": "", "skip": skip, "limit": PAGE_SIZE, "filters": {} }),
         )?;
-        let Some(questions) = resp["data"]["problemsetQuestionList"]["questions"].as_array()
-        else {
+        let Some(questions) = resp["data"]["problemsetQuestionList"]["questions"].as_array() else {
             // Don't hand back a partial list as if it were complete.
             bail!("Unexpected response from LeetCode while fetching the problem list");
         };

@@ -1,17 +1,18 @@
 mod cache;
 mod config;
-mod fetch_lang;
 mod fetch_editor;
+mod fetch_lang;
 mod fetch_problem;
+mod fetch_stats;
 mod open_editor;
 mod write_problem;
 
-use crate::fetch_problem::fetch_problem;
+use crate::{fetch_problem::fetch_problem, fetch_stats::fetch_stats};
 use anyhow::{Context, Result};
 use clap::Parser;
-use fetch_lang::find_lang;
 use fetch_editor::find_editor;
-use inquire::{Confirm, CustomType, Select, Text};
+use fetch_lang::find_lang;
+use inquire::{Confirm, CustomType, Select, Text, required};
 use toml_edit::{DocumentMut, value};
 
 #[derive(Parser, Debug)]
@@ -28,6 +29,8 @@ struct Args {
     config: bool,
     #[arg(long)]
     update: bool,
+    #[arg(long)]
+    stats: bool,
 }
 
 fn main() -> Result<()> {
@@ -60,6 +63,34 @@ fn main() -> Result<()> {
         }
     };
 
+    let mut doc = raw_text
+        .parse::<DocumentMut>()
+        .with_context(|| format!("Couldn't parse {}", config_path.display()))?;
+
+    if args.stats {
+        let username = match config.username {
+            Some(u) => u,
+            None => Text::new("Leetcode Username?")
+                .with_placeholder("eg: johndoe")
+                .with_validator(required!("Please enter a valid username"))
+                .prompt()?,
+        };
+
+        if !doc.contains_key("username") {
+            doc["username"] = value(&username);
+            config::write_config_text(&config_path, &doc.to_string())?;
+        }
+        
+        match fetch_stats(username) {
+            Ok(_) => {}
+            Err(e) => {
+                println!("Error encountered in fetching stats: {e}")
+            }
+        }
+
+        return Ok(());
+    }
+
     let code = match args.code {
         Some(c) => c,
         None => CustomType::<u64>::new("Problem number?")
@@ -67,7 +98,6 @@ fn main() -> Result<()> {
             .prompt()?,
     };
 
-    // Settings were just chosen during first-run setup, so don't ask again.
     let config_slug = first_run
         || Confirm::new("Use previous configuration?")
             .with_default(true)
@@ -81,7 +111,15 @@ fn main() -> Result<()> {
             anyhow::bail!("Unsupported editor: {0}", config.default_editor);
         };
 
-        match fetch_problem(code, &lang, config.open_in_editor, config.show_description, config.directory, args.update, editor) {
+        match fetch_problem(
+            code,
+            &lang,
+            config.open_in_editor,
+            config.show_description,
+            config.directory,
+            args.update,
+            editor,
+        ) {
             Ok(d) => d,
             Err(e) => {
                 println!("Error occurred in fetching problem: {e:#}");
@@ -98,7 +136,7 @@ fn main() -> Result<()> {
             Some(l) => l,
             None => Select::new("Language?", config::LANGUAGE_CHOICES.to_vec())
                 .prompt()?
-            .to_string(),
+                .to_string(),
         };
 
         let Some(lang) = find_lang(&lang_slug) else {
@@ -117,17 +155,21 @@ fn main() -> Result<()> {
             .with_default(true)
             .prompt()?;
 
-        match fetch_problem(code, &lang, open_editor_bool, descrip_slug, dir_slug, args.update, editor) {
+        match fetch_problem(
+            code,
+            &lang,
+            open_editor_bool,
+            descrip_slug,
+            dir_slug,
+            args.update,
+            editor,
+        ) {
             Ok(d) => d,
             Err(e) => {
                 println!("Error occurred in fetching problem: {e:#}");
                 return Ok(());
             }
         }
-
-        let mut doc = raw_text
-            .parse::<DocumentMut>()
-            .with_context(|| format!("Couldn't parse {}", config_path.display()))?;
 
         doc["show_description"] = value(descrip_slug);
         doc["default_language"] = value(lang_slug);

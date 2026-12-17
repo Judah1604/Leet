@@ -14,15 +14,7 @@ pub const LANGUAGE_CHOICES: &[&str] = &[
     "c",
 ];
 pub const EDITOR_CHOICES: &[&str] = &[
-    "zed",
-    "vscode",
-    "cursor",
-    "neovim",
-    "vim",
-    "sublime",
-    "helix",
-    "windsurf",
-    "emacs",
+    "zed", "vscode", "cursor", "neovim", "vim", "sublime", "helix", "windsurf", "emacs",
 ];
 
 #[derive(Serialize, Deserialize)]
@@ -31,7 +23,8 @@ pub struct Config {
     pub default_language: String,
     pub show_description: bool,
     pub open_in_editor: bool,
-    pub default_editor: String
+    pub default_editor: String,
+    pub username: Option<String>,
 }
 
 /// `<config_dir>/lc/config.toml`, e.g. `%APPDATA%\lc\config.toml` on Windows.
@@ -49,8 +42,8 @@ pub fn load_config(path: &Path) -> Result<Option<(Config, String)>> {
             return Err(e).with_context(|| format!("Couldn't read {}", path.display()));
         }
     };
-    let config = toml::from_str(&raw)
-        .with_context(|| format!("Couldn't parse {}", path.display()))?;
+    let config =
+        toml::from_str(&raw).with_context(|| format!("Couldn't parse {}", path.display()))?;
     Ok(Some((config, raw)))
 }
 
@@ -74,6 +67,10 @@ pub fn first_run_setup(path: &Path) -> Result<Config> {
     let default_language = Select::new("Default language?", LANGUAGE_CHOICES.to_vec())
         .prompt()?
         .to_string();
+    let username = Text::new("Leetcode Username?")
+        .with_placeholder("eg: johndoe")
+        .with_validator(required!("Please enter a valid username"))
+        .prompt()?;
     let show_description = Confirm::new("Show description after fetching?")
         .with_default(true)
         .prompt()?;
@@ -89,7 +86,8 @@ pub fn first_run_setup(path: &Path) -> Result<Config> {
         default_language,
         show_description,
         open_in_editor,
-        default_editor
+        default_editor,
+        username: Some(username),
     };
     write_config_text(path, &toml::to_string_pretty(&config)?)?;
     println!("Saved config to {}\n", path.display());

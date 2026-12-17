@@ -12,7 +12,7 @@ pub fn write_problem(
     comment: &str,
     open_editor_bool: bool,
     editor: &Editor,
-    folder_path: &str
+    folder_path: &str,
 ) -> std::io::Result<()> {
     let dir = PathBuf::from(folder_path);
     std::fs::create_dir_all(&dir)?;
