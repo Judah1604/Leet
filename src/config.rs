@@ -13,13 +13,25 @@ pub const LANGUAGE_CHOICES: &[&str] = &[
     "golang",
     "c",
 ];
+pub const EDITOR_CHOICES: &[&str] = &[
+    "zed",
+    "vscode",
+    "cursor",
+    "neovim",
+    "vim",
+    "sublime",
+    "helix",
+    "windsurf",
+    "emacs",
+];
 
 #[derive(Serialize, Deserialize)]
 pub struct Config {
     pub directory: String,
     pub default_language: String,
     pub show_description: bool,
-    pub open_in_zed: bool,
+    pub open_in_editor: bool,
+    pub default_editor: String
 }
 
 /// `<config_dir>/lc/config.toml`, e.g. `%APPDATA%\lc\config.toml` on Windows.
@@ -65,15 +77,19 @@ pub fn first_run_setup(path: &Path) -> Result<Config> {
     let show_description = Confirm::new("Show description after fetching?")
         .with_default(true)
         .prompt()?;
-    let open_in_zed = Confirm::new("Open file in Zed?")
+    let open_in_editor = Confirm::new("Open file in editor?")
         .with_default(true)
         .prompt()?;
+    let default_editor = Select::new("Default editor?", EDITOR_CHOICES.to_vec())
+        .prompt()?
+        .to_string();
 
     let config = Config {
         directory,
         default_language,
         show_description,
-        open_in_zed,
+        open_in_editor,
+        default_editor
     };
     write_config_text(path, &toml::to_string_pretty(&config)?)?;
     println!("Saved config to {}\n", path.display());

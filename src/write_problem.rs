@@ -1,4 +1,4 @@
-use crate::open_zed::open_in_zed;
+use crate::{fetch_editor::Editor, open_editor::open_in_editor};
 use std::path::PathBuf;
 
 pub fn write_problem(
@@ -10,7 +10,8 @@ pub fn write_problem(
     snippet: &str,
     ext: &str,
     comment: &str,
-    openzed_bool: bool,
+    open_editor_bool: bool,
+    editor: &Editor,
     folder_path: &str
 ) -> std::io::Result<()> {
     let dir = PathBuf::from(folder_path);
@@ -30,8 +31,8 @@ pub fn write_problem(
     println!("Writing file at {}", path.display());
     std::fs::write(&path, contents)?;
 
-    if openzed_bool {
-        open_in_zed(&path);
+    if open_editor_bool {
+        open_in_editor(&path, &editor);
     }
 
     Ok(())

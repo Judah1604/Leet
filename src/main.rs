@@ -1,14 +1,16 @@
 mod cache;
 mod config;
 mod fetch_lang;
+mod fetch_editor;
 mod fetch_problem;
-mod open_zed;
+mod open_editor;
 mod write_problem;
 
 use crate::fetch_problem::fetch_problem;
 use anyhow::{Context, Result};
 use clap::Parser;
 use fetch_lang::find_lang;
+use fetch_editor::find_editor;
 use inquire::{Confirm, CustomType, Select, Text};
 use toml_edit::{DocumentMut, value};
 
@@ -75,8 +77,11 @@ fn main() -> Result<()> {
         let Some(lang) = find_lang(&config.default_language) else {
             anyhow::bail!("Unsupported language: {0}", config.default_language);
         };
+        let Some(editor) = find_editor(&config.default_editor) else {
+            anyhow::bail!("Unsupported editor: {0}", config.default_editor);
+        };
 
-        match fetch_problem(code, &lang, config.open_in_zed, config.show_description, config.directory, args.update) {
+        match fetch_problem(code, &lang, config.open_in_editor, config.show_description, config.directory, args.update, editor) {
             Ok(d) => d,
             Err(e) => {
                 println!("Error occurred in fetching problem: {e:#}");
@@ -100,15 +105,19 @@ fn main() -> Result<()> {
             anyhow::bail!("Unsupported language: {lang_slug}");
         };
 
+        let Some(editor) = find_editor(&config.default_editor) else {
+            anyhow::bail!("Unsupported editor: {0}", config.default_editor);
+        };
+
         let descrip_slug = Confirm::new("Show description after fetching?")
             .with_default(true)
             .prompt()?;
 
-        let openzed_bool = Confirm::new("Open file in Zed?")
+        let open_editor_bool = Confirm::new("Open file in editor?")
             .with_default(true)
             .prompt()?;
 
-        match fetch_problem(code, &lang, openzed_bool, descrip_slug, dir_slug, args.update) {
+        match fetch_problem(code, &lang, open_editor_bool, descrip_slug, dir_slug, args.update, editor) {
             Ok(d) => d,
             Err(e) => {
                 println!("Error occurred in fetching problem: {e:#}");
@@ -122,7 +131,7 @@ fn main() -> Result<()> {
 
         doc["show_description"] = value(descrip_slug);
         doc["default_language"] = value(lang_slug);
-        doc["open_in_zed"] = value(openzed_bool);
+        doc["open_in_editor"] = value(open_editor_bool);
 
         config::write_config_text(&config_path, &doc.to_string())?;
     }

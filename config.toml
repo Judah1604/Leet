@@ -1,4 +1,5 @@
 directory = "C:/Users/HP/Documents/GitHub/LeetCode"
 default_language = "javascript"
 show_description = false
-open_in_zed = true
+open_in_editor = true
+editor = "zed"

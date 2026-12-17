@@ -1,4 +1,4 @@
-use crate::{cache, fetch_lang::Lang, write_problem::write_problem};
+use crate::{cache, fetch_editor::Editor, fetch_lang::Lang, write_problem::write_problem};
 use anyhow::Result;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -6,10 +6,11 @@ use std::time::Duration;
 pub fn fetch_problem(
     code: u64,
     lang: &&Lang,
-    openzed_bool: bool,
+    open_editor_bool: bool,
     show_descrip: bool,
     folder_path: String,
     force_update: bool,
+    editor: &Editor
 ) -> Result<()> {
     
     println!("Fetching data for ID: {}", code);
@@ -69,7 +70,8 @@ pub fn fetch_problem(
         &snippet,
         &lang.ext,
         &lang.comment,
-        openzed_bool,
+        open_editor_bool,
+        &editor,
         &folder_path
     ) {
         Ok(_ok) => {
@@ -83,13 +85,8 @@ pub fn fetch_problem(
     Ok(())
 }
 
-/// Don't re-download for an unknown id if the cache is newer than this.
 const RECENT_REFRESH: Duration = Duration::from_secs(60 * 60);
 
-/// Looks up a problem's slug in the local cache. The full list is downloaded
-/// once if the cache is missing, `force_update` is set, or the id might be a
-/// newly released problem (above the highest cached id, and the cache wasn't
-/// refreshed within the last hour).
 fn find_slug(id: u64, force_update: bool) -> Result<Option<String>> {
     let lookup = |problems: &[cache::ProblemSummary]| {
         problems.iter().find(|p| p.id == id).map(|p| p.slug.clone())
