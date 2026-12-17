@@ -27,7 +27,7 @@ Leet stores your default preferences in a `config.toml` file in your OS config d
 - macOS: `~/Library/Application Support/lc/config.toml`
 - Linux: `~/.config/lc/config.toml`
 
-You don't need to create it by hand. The first time you run `lc`, it asks for your problems folder, default language, and display options, then saves them there. Run `lc --config` to see the file's location and current settings.
+You don't need to create it by hand. The first time you run `lc`, it asks for your problems folder, default language, display options, and preferred editor, then saves them there. Run `lc --config` to see the file's location and current settings.
 
 Example `config.toml`:
 
@@ -35,13 +35,15 @@ Example `config.toml`:
 directory = "C:/Users/HP/Documents/GitHub/LeetCode"
 default_language = "javascript"
 show_description = false
-open_in_zed = true
+open_in_editor = true
+default_editor = "zed"
 ```
 
 - **directory**: The path where problem files will be saved.
 - **default_language**: The programming language used when skipping interactive prompts.
 - **show_description**: Whether to print the problem description to the terminal after fetching.
-- **open_in_zed**: Whether to automatically open the generated file in the Zed editor.
+- **open_in_editor**: Whether to automatically open the generated file in your chosen editor.
+- **default_editor**: The editor to use when opening files (e.g., zed, vscode, neovim).
 
 ## Usage
 
@@ -70,13 +72,13 @@ When running without flags, the CLI guides you through:
 2. Confirming if you want to use the previous configuration from `config.toml` (on first run, setting it up instead).
 3. Selecting a language if not using defaults.
 4. Choosing whether to show the description in the terminal.
-5. Deciding whether to open the file in Zed.
+5. Deciding whether to open the file in your configured editor.
 
 The tool performs the following actions:
 1. Looks up the problem number in the local cache (see [Caching](#caching)), then queries the LeetCode GraphQL API for the problem metadata.
 2. Converts the HTML problem description into plain text.
 3. Creates a new file in your configured directory with the problem title, difficulty, description, and language-specific boilerplate code.
-4. Optionally opens the new file in the Zed code editor if enabled.
+4. Optionally opens the new file in your configured code editor if enabled.
 
 ## Caching
 
@@ -97,10 +99,10 @@ LeetCode's API looks problems up by slug (e.g. `two-sum`), not by number. To tra
 - **Readable Descriptions**: Converts HTML-formatted problem statements into clean, plain text for easier reading in your editor.
 - **Multi-Language Support**: Supports JavaScript, TypeScript, Rust, Python, C++, Java, Go, and C.
 - **Interactive CLI**: Uses intuitive prompts to guide you through language selection and configuration.
-- **Editor Integration**: Automatically opens the generated file in the Zed code editor.
+- **Editor Integration**: Automatically opens the generated file in your configured editor (Zed, VS Code, Neovim, Vim, Sublime, Helix, Windsurf, Emacs, or Cursor).
 - **Overwrite Protection**: Checks for existing files to prevent overwriting previous work.
 - **Local Problem Cache**: Stores the problem list locally so number lookups don't hit the network (see [Caching](#caching)).
-- **Configurable Defaults**: Use `config.toml` to set your preferred directory, language, and behavior.
+- **Configurable Defaults**: Use `config.toml` to set your preferred directory, language, behavior, and editor.
 
 ## Technologies Used
 
