@@ -27,7 +27,7 @@ Leet stores your default preferences in a `config.toml` file in your OS config d
 - macOS: `~/Library/Application Support/lc/config.toml`
 - Linux: `~/.config/lc/config.toml`
 
-You don't need to create it by hand. The first time you run `lc`, it asks for your problems folder, default language, display options, and preferred editor, then saves them there. Run `lc --config` to see the file's location and current settings.
+You don't need to create it by hand. The first time you run `lc`, it asks for your problems folder, default language, display options, preferred editor, and LeetCode username, then saves them there. Run `lc --config` to see the file's location and current settings.
 
 Example `config.toml`:
 
@@ -37,6 +37,7 @@ default_language = "javascript"
 show_description = false
 open_in_editor = true
 default_editor = "zed"
+username = "johndoe"
 ```
 
 - **directory**: The path where problem files will be saved.
@@ -44,6 +45,7 @@ default_editor = "zed"
 - **show_description**: Whether to print the problem description to the terminal after fetching.
 - **open_in_editor**: Whether to automatically open the generated file in your chosen editor.
 - **default_editor**: The editor to use when opening files (e.g., zed, vscode, neovim).
+- **username**: Your LeetCode username, used for fetching stats.
 
 ## Usage
 
@@ -66,6 +68,7 @@ If you prefer to specify arguments directly via the command line, you can use fl
 | `--lang <LANG>` | Language to use when not reusing the previous configuration. |
 | `--config` | Print the current configuration and exit. |
 | `--update` | Refresh the local problem list cache. On its own (`lc --update`) it refreshes, prints how many problems were cached, and exits. With a problem number (`lc 1 --update`) it refreshes before looking the problem up. |
+| `--stats` | Fetch and display LeetCode submission statistics for the configured username. |
 
 When running without flags, the CLI guides you through:
 1. Entering the problem number.
@@ -103,6 +106,7 @@ LeetCode's API looks problems up by slug (e.g. `two-sum`), not by number. To tra
 - **Overwrite Protection**: Checks for existing files to prevent overwriting previous work.
 - **Local Problem Cache**: Stores the problem list locally so number lookups don't hit the network (see [Caching](#caching)).
 - **Configurable Defaults**: Use `config.toml` to set your preferred directory, language, behavior, and editor.
+- **User Stats**: Fetches and displays your LeetCode ranking and accepted submission counts by difficulty.
 
 ## Technologies Used
 
@@ -115,6 +119,7 @@ LeetCode's API looks problems up by slug (e.g. `two-sum`), not by number. To tra
 | [Inquire](https://crates.io/crates/inquire) | Library for building interactive terminal prompts. |
 | [Html2Text](https://crates.io/crates/html2text) | Converts HTML content into readable plain text. |
 | [Toml](https://crates.io/crates/toml) | Parses configuration files for default settings. |
+| [num-format](https://crates.io/crates/num-format) | Formats numbers with locale-specific separators (e.g., commas for thousands). |
 
 ## Author Info
 
