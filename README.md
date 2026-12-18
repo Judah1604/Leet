@@ -69,6 +69,9 @@ If you prefer to specify arguments directly via the command line, you can use fl
 | `--config` | Print the current configuration and exit. |
 | `--update` | Refresh the local problem list cache. On its own (`lc --update`) it refreshes, prints how many problems were cached, and exits. With a problem number (`lc 1 --update`) it refreshes before looking the problem up. |
 | `--stats` | Fetch and display LeetCode submission statistics for the configured username. |
+| `--sync` | Scan your workspace directory and update the local `problems.toml` log with all found problem IDs. |
+| `--list` | List all problems in your workspace directory with their status (solved/attempted). |
+| `--solved <ID>` | Manually mark a specific problem ID as solved in the local log. |
 
 When running without flags, the CLI guides you through:
 1. Entering the problem number.
@@ -96,6 +99,34 @@ LeetCode's API looks problems up by slug (e.g. `two-sum`), not by number. To tra
 - **New problems**: If a number is higher than any cached problem, Leet assumes it's newly released and refreshes the list automatically. To avoid repeated downloads on typos, this auto-refresh is skipped if the cache was updated within the last hour, and numbers at or below the highest cached one never trigger it. Use `--update` to force a refresh.
 - **Manual refresh**: Run `lc --update` at any time. A missing or corrupt cache file is simply rebuilt, so deleting it is always safe.
 
+## Progress Tracking
+
+Leet includes a lightweight progress tracking system that maintains a local log of your attempted and solved problems. This data is stored in a `problems.toml` file within your configured problems directory.
+
+### Syncing Workspace
+
+The `--sync` flag scans your entire problems directory and updates the local log to match the files currently on your disk. This is useful if you've manually created files or switched machines.
+
+```bash
+lc --sync
+```
+
+### Listing Problems
+
+The `--list` flag displays all problems found in your workspace directory, marking them with a checkmark (✓) if they are recorded as solved, or a circle (○) if they are only attempted.
+
+```bash
+lc --list
+```
+
+### Marking Problems as Solved
+
+You can manually mark a problem as solved using the `--solved` flag followed by the problem ID. This updates the local log without needing to interact with the LeetCode API.
+
+```bash
+lc --solved 1
+```
+
 ## Features
 
 - **Automatic Boilerplate Generation**: Fetches the initial code snippet for your selected language directly from LeetCode.
@@ -107,6 +138,7 @@ LeetCode's API looks problems up by slug (e.g. `two-sum`), not by number. To tra
 - **Local Problem Cache**: Stores the problem list locally so number lookups don't hit the network (see [Caching](#caching)).
 - **Configurable Defaults**: Use `config.toml` to set your preferred directory, language, behavior, and editor.
 - **User Stats**: Fetches and displays your LeetCode ranking and accepted submission counts by difficulty.
+- **Progress Tracking**: Locally tracks attempted and solved problems via `problems.toml`, with commands to sync, list, and update status.
 
 ## Technologies Used
 
