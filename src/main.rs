@@ -8,7 +8,7 @@ mod open_editor;
 mod write_problem;
 mod sync_problems;
 
-use crate::{fetch_problem::fetch_problem, fetch_stats::fetch_stats, sync_problems::sync_problems};
+use crate::{fetch_problem::fetch_problem, fetch_stats::fetch_stats, sync_problems::{sync_problems, mark_solved}};
 use anyhow::{Context, Result};
 use clap::Parser;
 use fetch_editor::find_editor;
@@ -34,6 +34,8 @@ struct Args {
     stats: bool,
     #[arg(long)]
     sync: bool,
+    #[arg(long)]
+    solved: Option<u64>,
 }
 
 fn main() -> Result<()> {
@@ -71,12 +73,20 @@ fn main() -> Result<()> {
         .parse::<DocumentMut>()
         .with_context(|| format!("Couldn't parse {}", config_path.display()))?;
 
+    // Sync
     if args.sync {
         match sync_problems(&config) {
             Ok(_) => {},
             Err(e) => {println!("Error encountered in syncing problems! {}", e)}
         }
 
+        return Ok(());
+    }
+
+    // Solved
+    if let Some(id) = args.solved {
+        mark_solved(id, &config)?;
+        println!("Problem {id} marked as solved!");
         return Ok(());
     }
 

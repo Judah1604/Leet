@@ -3,26 +3,38 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::HashSet,
-    fs::{read_dir, write},
+    fs::{read_dir, write, read_to_string},
     path::{Path, PathBuf},
 };
 
-#[derive(Serialize, Deserialize, Debug)]
+#[derive(Serialize, Deserialize, Debug, Default)]
+#[serde(default)]
 struct Problems {
     attempted: Vec<u64>,
+    solved: Vec<u64>,
 }
-fn load_problems(config: &Config) -> Result<Option<(PathBuf, Problems)>> {
-    let problems_path = Path::new(&config.directory).join("problems.toml");
-    let raw = match std::fs::read_to_string(&problems_path) {
-        Ok(raw) => raw,
+
+fn load_problems(config: &Config) -> Result<(PathBuf, Problems)> {
+    let path = Path::new(&config.directory).join("problems.toml");
+
+    let problems = match read_to_string(&path) {
+        Ok(raw) => toml::from_str::<Problems>(&raw)
+            .with_context(|| format!("Couldn't parse {}", path.display()))?,
+
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            let problems = Problems::default();
+
+            write(&path, toml::to_string_pretty(&problems)?)?;
+
+            problems
+        }
+
         Err(e) => {
-            return Err(e).with_context(|| format!("Couldn't read {}", problems_path.display()));
+            return Err(e).with_context(|| format!("Couldn't read {}", path.display()));
         }
     };
-    let problems: Problems = toml::from_str(&raw)
-        .with_context(|| format!("Couldn't parse {}", problems_path.display()))?;
 
-    Ok(Some((problems_path, problems)))
+    Ok((path, problems))
 }
 
 pub fn sync_problems(config: &Config) -> Result<()> {
@@ -51,36 +63,21 @@ pub fn sync_problems(config: &Config) -> Result<()> {
         }
     }
 
+    let (problems_path, problems) = load_problems(config)?;
+
+    let mut updated: Vec<u64> = attempted.into_iter().collect();
+    updated.sort_unstable();
+
     let content = Problems {
-        attempted: attempted.into_iter().collect(),
+        attempted: updated,
+        solved: problems.solved,
     };
-
-    let loaded = load_problems(&config)?;
-
-    let (problems_path, problems) = match loaded {
-        Some((problems_path, problems)) => (problems_path, problems),
-        None => {
-            let problems_path = Path::new(&config.directory).join("problems.toml");
-            let raw = match std::fs::read_to_string(&problems_path) {
-                Ok(raw) => raw,
-                Err(e) => {
-                    return Err(e)
-                        .with_context(|| format!("Couldn't read {}", problems_path.display()));
-                }
-            };
-            let problems: Problems = toml::from_str(&raw)
-                .with_context(|| format!("Couldn't parse {}", problems_path.display()))?;
-
-            (problems_path, problems)
-        }
-    };
-
-    write(&problems_path, &toml::to_string_pretty(&content)?)?;
 
     if problems.attempted == content.attempted {
-        println!("Attempted log is up to date! Nothing to overwrite");
+        println!("Attempted log is up to date! Nothing to overwrite.");
     } else {
         println!("Found {} problem files!", files_count);
+        write(&problems_path, &toml::to_string_pretty(&content)?)?;
 
         println!("{} has been updated successfully!", problems_path.display());
         println!("Sync Complete.");
@@ -89,6 +86,22 @@ pub fn sync_problems(config: &Config) -> Result<()> {
     return Ok(());
 }
 
-pub fn mark_solved(id: u64) -> Result<()> {
-    return Ok(());
+pub fn mark_solved(id: u64, config: &Config) -> Result<()> {
+    let (_path, mut problems) = load_problems(config)?;
+
+    if problems.solved.contains(&id) {
+        println!("Problem {id} is already marked as solved.");
+        return Ok(());
+    }
+
+    problems.solved.push(id);
+    problems.solved.sort_unstable();
+
+    if !problems.attempted.contains(&id) {
+        problems.attempted.push(id);
+        problems.attempted.sort_unstable();
+    }
+
+    Ok(())
 }
+
