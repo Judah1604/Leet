@@ -6,8 +6,9 @@ mod fetch_problem;
 mod fetch_stats;
 mod open_editor;
 mod write_problem;
+mod sync_problems;
 
-use crate::{fetch_problem::fetch_problem, fetch_stats::fetch_stats};
+use crate::{fetch_problem::fetch_problem, fetch_stats::fetch_stats, sync_problems::sync_problems};
 use anyhow::{Context, Result};
 use clap::Parser;
 use fetch_editor::find_editor;
@@ -31,6 +32,8 @@ struct Args {
     update: bool,
     #[arg(long)]
     stats: bool,
+    #[arg(long)]
+    sync: bool,
 }
 
 fn main() -> Result<()> {
@@ -42,6 +45,7 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
+    // Config processing
     let config_path = config::config_path()?;
     let loaded = config::load_config(&config_path)?;
 
@@ -67,6 +71,16 @@ fn main() -> Result<()> {
         .parse::<DocumentMut>()
         .with_context(|| format!("Couldn't parse {}", config_path.display()))?;
 
+    if args.sync {
+        match sync_problems(&config) {
+            Ok(_) => {},
+            Err(e) => {println!("Error encountered in syncing problems! {}", e)}
+        }
+
+        return Ok(());
+    }
+
+    // Stats processing
     if args.stats {
         let username = match config.username {
             Some(u) => u,
@@ -80,7 +94,7 @@ fn main() -> Result<()> {
             doc["username"] = value(&username);
             config::write_config_text(&config_path, &doc.to_string())?;
         }
-        
+
         match fetch_stats(username) {
             Ok(_) => {}
             Err(e) => {
@@ -91,6 +105,7 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
+    // Code processing
     let code = match args.code {
         Some(c) => c,
         None => CustomType::<u64>::new("Problem number?")
