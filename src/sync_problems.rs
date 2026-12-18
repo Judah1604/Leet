@@ -9,12 +9,12 @@ use std::{
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 #[serde(default)]
-struct Problems {
+pub struct Problems {
     attempted: Vec<u64>,
     solved: Vec<u64>,
 }
 
-fn load_problems(config: &Config) -> Result<(PathBuf, Problems)> {
+pub fn load_problems(config: &Config) -> Result<(PathBuf, Problems)> {
     let path = Path::new(&config.directory).join("problems.toml");
 
     let problems = match read_to_string(&path) {
@@ -123,6 +123,39 @@ pub fn mark_attempted(id: u64, config: &Config) -> Result<()> {
 fn save_problems(path: &Path, problems: &Problems) -> Result<()> {
     write(path, toml::to_string_pretty(problems)?)
         .with_context(|| format!("Couldn't write {}", path.display()))?;
+
+    Ok(())
+}
+
+pub fn list_problems(config: &Config) -> Result<()> {
+    let (_, problems) = load_problems(config)?;
+
+    for entry in read_dir(&config.directory)? {
+        let path = entry?.path();
+
+        if !path.is_file() {
+            continue;
+        }
+
+        let problem = path
+            .file_stem()
+            .and_then(|name| name.to_str())
+            .and_then(|name| name.split_once('-'));
+
+        if let Some((id, title)) = problem {
+            if let Ok(id) = id.parse::<u64>() {
+                let title = title.replace('-', " ");
+
+                let status = if problems.solved.contains(&id) {
+                    "✓"
+                } else {
+                    "○"
+                };
+
+                println!("{status} {id:<6} {title}");
+            }
+        }
+    }
 
     Ok(())
 }

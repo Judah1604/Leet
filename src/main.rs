@@ -5,10 +5,14 @@ mod fetch_lang;
 mod fetch_problem;
 mod fetch_stats;
 mod open_editor;
-mod write_problem;
 mod sync_problems;
+mod write_problem;
 
-use crate::{fetch_problem::fetch_problem, fetch_stats::fetch_stats, sync_problems::{mark_attempted, mark_solved, sync_problems}};
+use crate::{
+    fetch_problem::fetch_problem,
+    fetch_stats::fetch_stats,
+    sync_problems::{list_problems, load_problems, mark_attempted, mark_solved, sync_problems},
+};
 use anyhow::{Context, Result};
 use clap::Parser;
 use fetch_editor::find_editor;
@@ -34,6 +38,8 @@ struct Args {
     stats: bool,
     #[arg(long)]
     sync: bool,
+    #[arg(long)]
+    list: bool,
     #[arg(long)]
     solved: Option<u64>,
 }
@@ -69,6 +75,17 @@ fn main() -> Result<()> {
         }
     };
 
+    if args.list {
+        let (path, _) = load_problems(&config)?;
+
+        println!("Problems path: {}", path.display());
+        println!("Problems List:");
+
+        list_problems(&config)?;
+
+        return Ok(());
+    }
+
     let mut doc = raw_text
         .parse::<DocumentMut>()
         .with_context(|| format!("Couldn't parse {}", config_path.display()))?;
@@ -76,8 +93,10 @@ fn main() -> Result<()> {
     // Sync
     if args.sync {
         match sync_problems(&config) {
-            Ok(_) => {},
-            Err(e) => {println!("Error encountered in syncing problems! {}", e)}
+            Ok(_) => {}
+            Err(e) => {
+                println!("Error encountered in syncing problems! {}", e)
+            }
         }
 
         return Ok(());
