@@ -4,14 +4,16 @@ mod fetch_editor;
 mod fetch_lang;
 mod fetch_problem;
 mod fetch_stats;
+mod manage_problems;
 mod open_editor;
-mod sync_problems;
 mod write_problem;
 
 use crate::{
     fetch_problem::fetch_problem,
     fetch_stats::fetch_stats,
-    sync_problems::{list_problems, load_problems, mark_attempted, mark_solved, sync_problems},
+    manage_problems::{
+        delete_problem, list_problems, load_problems, mark_attempted, mark_solved, sync_problems,
+    },
 };
 use anyhow::{Context, Result};
 use clap::Parser;
@@ -42,6 +44,8 @@ struct Args {
     list: bool,
     #[arg(long)]
     solved: Option<u64>,
+    #[arg(long)]
+    delete: Option<u64>,
 }
 
 fn main() -> Result<()> {
@@ -106,6 +110,21 @@ fn main() -> Result<()> {
     if let Some(id) = args.solved {
         mark_solved(id, &config)?;
         println!("Problem {id} marked as solved!");
+        return Ok(());
+    }
+
+    // Delete by id
+    if let Some(id) = args.delete {
+        let confirm_delete = Confirm::new("Are you sure you want to delete this problem?")
+            .with_default(true)
+            .prompt()?;
+
+        if confirm_delete {
+            delete_problem(id, &config)?;
+        } else {
+            println!("Problem {id} wasnt deleted.")
+        }
+
         return Ok(());
     }
 
