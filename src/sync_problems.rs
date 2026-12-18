@@ -3,7 +3,7 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::HashSet,
-    fs::{read_dir, write, read_to_string},
+    fs::{read_dir, read_to_string, write},
     path::{Path, PathBuf},
 };
 
@@ -87,7 +87,7 @@ pub fn sync_problems(config: &Config) -> Result<()> {
 }
 
 pub fn mark_solved(id: u64, config: &Config) -> Result<()> {
-    let (_path, mut problems) = load_problems(config)?;
+    let (path, mut problems) = load_problems(config)?;
 
     if problems.solved.contains(&id) {
         println!("Problem {id} is already marked as solved.");
@@ -102,6 +102,27 @@ pub fn mark_solved(id: u64, config: &Config) -> Result<()> {
         problems.attempted.sort_unstable();
     }
 
+    save_problems(&path, &problems)?;
+
     Ok(())
 }
 
+pub fn mark_attempted(id: u64, config: &Config) -> Result<()> {
+    let (path, mut problems) = load_problems(config)?;
+
+    if !problems.attempted.contains(&id) {
+        problems.attempted.push(id);
+        problems.attempted.sort_unstable();
+
+        save_problems(&path, &problems)?;
+    }
+
+    Ok(())
+}
+
+fn save_problems(path: &Path, problems: &Problems) -> Result<()> {
+    write(path, toml::to_string_pretty(problems)?)
+        .with_context(|| format!("Couldn't write {}", path.display()))?;
+
+    Ok(())
+}

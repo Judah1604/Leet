@@ -8,7 +8,7 @@ mod open_editor;
 mod write_problem;
 mod sync_problems;
 
-use crate::{fetch_problem::fetch_problem, fetch_stats::fetch_stats, sync_problems::{sync_problems, mark_solved}};
+use crate::{fetch_problem::fetch_problem, fetch_stats::fetch_stats, sync_problems::{mark_attempted, mark_solved, sync_problems}};
 use anyhow::{Context, Result};
 use clap::Parser;
 use fetch_editor::find_editor;
@@ -127,6 +127,8 @@ fn main() -> Result<()> {
         || Confirm::new("Use previous configuration?")
             .with_default(true)
             .prompt()?;
+
+    mark_attempted(code, &config)?;
 
     if config_slug {
         let Some(lang) = find_lang(&config.default_language) else {
