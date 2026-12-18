@@ -3,7 +3,7 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::HashSet,
-    fs::{read_dir, read_to_string, write, remove_file},
+    fs::{read_dir, read_to_string, remove_file, write},
     path::{Path, PathBuf},
 };
 
@@ -160,23 +160,16 @@ pub fn list_problems(config: &Config) -> Result<()> {
     Ok(())
 }
 
-pub fn delete_problem (id: u64, config: &Config) -> Result<()> {
+pub fn delete_problem(id: u64, config: &Config) -> Result<()> {
     let (problems_path, mut problems) = load_problems(config)?;
 
     if problems.attempted.contains(&id) {
-        if let Some(pos) = problems.attempted.iter().position(|&x| x == id) {
-            problems.attempted.swap_remove(pos);
-        }
-
-        if problems.solved.contains(&id) {
-            if let Some(pos) = problems.solved.iter().position(|&x| x == id) {
-                problems.solved.swap_remove(pos);
-            }
-        }
+        problems.attempted.retain(|&x| x != id);
+        problems.solved.retain(|&x| x != id);
 
         for entry in read_dir(&config.directory)? {
             let path = entry?.path();
-    
+
             if !path.is_file() {
                 continue;
             } else {
@@ -185,7 +178,7 @@ pub fn delete_problem (id: u64, config: &Config) -> Result<()> {
                     .and_then(|name| name.to_str())
                     .and_then(|name| name.split('-').next())
                     .and_then(|id| id.parse::<u64>().ok());
-    
+
                 if let Some(problem_id) = problem_id {
                     if problem_id == id {
                         remove_file(&path)?;
@@ -197,8 +190,10 @@ pub fn delete_problem (id: u64, config: &Config) -> Result<()> {
         save_problems(&problems_path, &problems)?;
         println!("Problem {} has been removed from your list.", id);
     } else {
-        println!("The problem you are trying to remove isn't in your list, run lc --list to view your problem list.");
+        println!(
+            "The problem you are trying to remove isn't in your list, run lc --list to view your problem list."
+        );
     }
-    
+
     return Ok(());
 }

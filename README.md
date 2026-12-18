@@ -1,5 +1,6 @@
 # Leet
 
+
 Leet helps developers set up their local workspace for LeetCode problems instantly. It fetches problem details, formats the description into readable text, and generates a starter file with the correct boilerplate code for your chosen language. Instead of manually copying HTML descriptions or searching for code snippets on the website, this tool handles the setup so you can start coding immediately.
 
 ## Installation
@@ -72,6 +73,7 @@ If you prefer to specify arguments directly via the command line, you can use fl
 | `--sync` | Scan your workspace directory and update the local `problems.toml` log with all found problem IDs. |
 | `--list` | List all problems in your workspace directory with their status (solved/attempted). |
 | `--solved <ID>` | Manually mark a specific problem ID as solved in the local log. |
+| `--delete <ID>` | Delete a problem file and remove it from the local log. |
 
 When running without flags, the CLI guides you through:
 1. Entering the problem number.
@@ -127,6 +129,14 @@ You can manually mark a problem as solved using the `--solved` flag followed by 
 lc --solved 1
 ```
 
+### Deleting Problems
+
+You can delete a problem file and remove it from your tracking log using the `--delete` flag followed by the problem ID. You will be asked to confirm the deletion.
+
+```bash
+lc --delete 1
+```
+
 ## Features
 
 - **Automatic Boilerplate Generation**: Fetches the initial code snippet for your selected language directly from LeetCode.
@@ -138,7 +148,7 @@ lc --solved 1
 - **Local Problem Cache**: Stores the problem list locally so number lookups don't hit the network (see [Caching](#caching)).
 - **Configurable Defaults**: Use `config.toml` to set your preferred directory, language, behavior, and editor.
 - **User Stats**: Fetches and displays your LeetCode ranking and accepted submission counts by difficulty.
-- **Progress Tracking**: Locally tracks attempted and solved problems via `problems.toml`, with commands to sync, list, and update status.
+- **Progress Tracking**: Locally tracks attempted and solved problems via `problems.toml`, with commands to sync, list, update status, and delete entries.
 
 ## Technologies Used
 
