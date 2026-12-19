@@ -17,11 +17,18 @@ use crate::{
     },
 };
 use anyhow::{Context, Result};
-use clap::Parser;
+use clap::{Parser, ValueEnum};
 use fetch_editor::find_editor;
 use fetch_lang::find_lang;
 use inquire::{Confirm, CustomType, Select, Text, required};
 use toml_edit::{DocumentMut, value};
+
+#[derive(Debug, Clone, ValueEnum)]
+enum ListType {
+    Unsolved,
+    Solved,
+    Attempted,
+}
 
 #[derive(Parser, Debug)]
 #[command(
@@ -42,13 +49,13 @@ struct Args {
     #[arg(long)]
     sync: bool,
     #[arg(long)]
-    list: bool,
-    #[arg(long)]
     solved: Option<u64>,
     #[arg(long)]
     unsolve: Option<u64>,
     #[arg(long)]
     delete: Option<u64>,
+    #[arg(long, value_enum)]
+    list: Option<ListType>,
 }
 
 fn main() -> Result<()> {
@@ -82,14 +89,21 @@ fn main() -> Result<()> {
         }
     };
 
-    if args.list {
+    if let Some(list_type) = args.list {
         let (path, _) = load_problems(&config)?;
-
         println!("Problems path: {}", path.display());
-        println!("Problems List:");
 
-        list_problems(&config)?;
-
+        match list_type {
+            ListType::Unsolved => {
+                list_problems(&config, "unsolved".to_string())?;
+            }
+            ListType::Solved => {
+                list_problems(&config, "solved".to_string())?;
+            }
+            ListType::Attempted => {
+                list_problems(&config, "attempted".to_string())?;
+            }
+        }
         return Ok(());
     }
 
@@ -196,7 +210,7 @@ fn main() -> Result<()> {
             config.directory,
             args.update,
             editor,
-            reuse_editor_prompt
+            reuse_editor_prompt,
         ) {
             Ok(d) => d,
             Err(e) => {
@@ -251,7 +265,7 @@ fn main() -> Result<()> {
             dir_slug,
             args.update,
             editor,
-            reuse_editor_window
+            reuse_editor_window,
         ) {
             Ok(d) => d,
             Err(e) => {

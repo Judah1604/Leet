@@ -144,32 +144,80 @@ fn save_problems(path: &Path, problems: &Problems) -> Result<()> {
     Ok(())
 }
 
-pub fn list_problems(config: &Config) -> Result<()> {
+pub fn list_problems(config: &Config, filter: String) -> Result<()> {
     let (_, problems) = load_problems(config)?;
 
-    for entry in read_dir(&config.directory)? {
-        let path = entry?.path();
+    if filter == "attempted" {
+        for entry in read_dir(&config.directory)? {
+            let path = entry?.path();
 
-        if !path.is_file() {
-            continue;
+            if !path.is_file() {
+                continue;
+            }
+
+            let problem = path
+                .file_stem()
+                .and_then(|name| name.to_str())
+                .and_then(|name| name.split_once('-'));
+
+            if let Some((id, title)) = problem {
+                if let Ok(id) = id.parse::<u64>() {
+                    let title = title.replace('-', " ");
+
+                    let status = if problems.solved.contains(&id) {
+                        "✓"
+                    } else {
+                        "○"
+                    };
+
+                    println!("{status} {id:<6} {title}");
+                }
+            }
         }
+    } else if filter == "solved" {
+        for entry in read_dir(&config.directory)? {
+            let path = entry?.path();
 
-        let problem = path
-            .file_stem()
-            .and_then(|name| name.to_str())
-            .and_then(|name| name.split_once('-'));
+            if !path.is_file() {
+                continue;
+            }
 
-        if let Some((id, title)) = problem {
-            if let Ok(id) = id.parse::<u64>() {
-                let title = title.replace('-', " ");
+            let problem = path
+                .file_stem()
+                .and_then(|name| name.to_str())
+                .and_then(|name| name.split_once('-'));
 
-                let status = if problems.solved.contains(&id) {
-                    "✓"
-                } else {
-                    "○"
-                };
+            if let Some((id, title)) = problem {
+                if let Ok(id) = id.parse::<u64>() {
+                    let title = title.replace('-', " ");
 
-                println!("{status} {id:<6} {title}");
+                    if problems.solved.contains(&id) {
+                        println!("✓ {id:<6} {title}");
+                    }
+                }
+            }
+        }
+    } else if filter == "unsolved" {
+        for entry in read_dir(&config.directory)? {
+            let path = entry?.path();
+
+            if !path.is_file() {
+                continue;
+            }
+
+            let problem = path
+                .file_stem()
+                .and_then(|name| name.to_str())
+                .and_then(|name| name.split_once('-'));
+
+            if let Some((id, title)) = problem {
+                if let Ok(id) = id.parse::<u64>() {
+                    let title = title.replace('-', " ");
+
+                    if problems.attempted.contains(&id) && !problems.solved.contains(&id) {
+                        println!("○ {id:<6} {title}");
+                    }
+                }
             }
         }
     }
