@@ -1,57 +1,66 @@
 pub struct Editor {
     pub slug: &'static str,
     pub command: &'static str,
-    pub args: &'static [&'static str],
+    pub reuse: &'static [&'static str],
+    pub new: &'static [&'static str],
 }
 
 const EDITORS: &[Editor] = &[
     Editor {
         slug: "zed",
         command: "zed",
-        args: &["-a"],
+        reuse: &["-a"],
+        new: &["-n"],
     },
     Editor {
         slug: "vscode",
         command: "code",
-        args: &["--reuse-window"],
+        reuse: &["--reuse-window"],
+        new: &["--new-window"],
     },
     Editor {
         slug: "cursor",
         command: "cursor",
-        args: &["--reuse-window"],
+        reuse: &["--reuse-window"],
+        new: &["--new-window"],
     },
     Editor {
         slug: "neovim",
         command: "nvim",
-        args: &[],
+        reuse: &[],
+        new: &[],
     },
     Editor {
         slug: "vim",
         command: "vim",
-        args: &[],
+        reuse: &[],
+        new: &[],
     },
     Editor {
         slug: "sublime",
         command: "subl",
-        args: &[],
+        reuse: &["--add"],
+        new: &["--new-window"],
     },
     Editor {
         slug: "helix",
         command: "hx",
-        args: &[],
+        reuse: &[],
+        new: &[],
     },
     Editor {
         slug: "windsurf",
         command: "windsurf",
-        args: &["--reuse-window"],
+        reuse: &["--reuse-window"],
+        new: &["--new-window"],
     },
     Editor {
         slug: "emacs",
         command: "emacs",
-        args: &[],
+        reuse: &[],
+        new: &[],
     },
 ];
-
 pub fn find_editor(slug: &str) -> Option<&'static Editor> {
     EDITORS.iter().find(|e| e.slug == slug)
 }

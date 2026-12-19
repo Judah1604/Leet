@@ -184,6 +184,10 @@ fn main() -> Result<()> {
             anyhow::bail!("Unsupported editor: {0}", config.default_editor);
         };
 
+        let reuse_editor_prompt = Confirm::new("Reuse existing editor window?")
+            .with_default(true)
+            .prompt()?;
+
         match fetch_problem(
             code,
             &lang,
@@ -192,6 +196,7 @@ fn main() -> Result<()> {
             config.directory,
             args.update,
             editor,
+            reuse_editor_prompt
         ) {
             Ok(d) => d,
             Err(e) => {
@@ -228,6 +233,16 @@ fn main() -> Result<()> {
             .with_default(true)
             .prompt()?;
 
+        let mut reuse_editor_window = false;
+
+        if open_editor_bool {
+            let reuse_editor_prompt = Confirm::new("Reuse existing editor window?")
+                .with_default(true)
+                .prompt()?;
+
+            reuse_editor_window = reuse_editor_prompt;
+        }
+
         match fetch_problem(
             code,
             &lang,
@@ -236,6 +251,7 @@ fn main() -> Result<()> {
             dir_slug,
             args.update,
             editor,
+            reuse_editor_window
         ) {
             Ok(d) => d,
             Err(e) => {

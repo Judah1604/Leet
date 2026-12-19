@@ -13,6 +13,7 @@ pub fn write_problem(
     open_editor_bool: bool,
     editor: &Editor,
     folder_path: &str,
+    reuse_editor_window: bool
 ) -> std::io::Result<()> {
     let dir = PathBuf::from(folder_path);
     std::fs::create_dir_all(&dir)?;
@@ -32,7 +33,7 @@ pub fn write_problem(
     std::fs::write(&path, contents)?;
 
     if open_editor_bool {
-        open_in_editor(&path, &editor);
+        open_in_editor(&path, &editor, reuse_editor_window);
     }
 
     Ok(())

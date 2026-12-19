@@ -3,17 +3,21 @@ use std::process::Command;
 use std::thread;
 use std::time::Duration;
 
-pub fn open_in_editor(path: &std::path::Path, editor: &Editor) {
+pub fn open_in_editor(path: &std::path::Path, editor: &Editor, reuse_editor_window: bool) {
     let editor_name = capitalize(editor.slug);
     println!("Opening in {}... ", editor_name);
 
     thread::sleep(Duration::from_secs(2));
 
-    match Command::new(&editor.command)
-        .args(editor.args)
-        .arg(path)
-        .spawn()
-    {
+    let args = {
+        if reuse_editor_window {
+            editor.reuse
+        } else {
+            editor.new
+        }
+    };
+
+    match Command::new(&editor.command).args(args).arg(path).spawn() {
         Ok(_) => {}
         Err(e) => println!(
             "Couldn't open {editor_name} ({e}). Is `{}` on your PATH?",
