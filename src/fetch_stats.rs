@@ -1,6 +1,6 @@
 use anyhow::Result;
-use serde_json::{Value, json};
 use num_format::{Locale, ToFormattedString};
+use serde_json::{Value, json};
 
 pub fn fetch_stats(username: String) -> Result<()> {
     let query = r#"
@@ -26,7 +26,7 @@ pub fn fetch_stats(username: String) -> Result<()> {
     println!("Fetching user stats...");
     println!("");
     println!("Username: {username}");
-    let Some(ranking_num) = user["profile"]["ranking"].as_i64()else {
+    let Some(ranking_num) = user["profile"]["ranking"].as_i64() else {
         println!("Failed to parse user profile.");
         return Ok(());
     };
@@ -36,15 +36,14 @@ pub fn fetch_stats(username: String) -> Result<()> {
     let submissions = user["submitStats"]["acSubmissionNum"]
         .as_array()
         .ok_or_else(|| anyhow::anyhow!("Submission stats not found"))?;
-    
+
     for item in submissions {
         let difficulty = item["difficulty"].as_str().unwrap_or("Unknown");
         let count = item["count"].as_u64().unwrap_or(0);
-    
+
         println!("{difficulty}: {count}");
     }
-    
-    
+
     Ok(())
 }
 

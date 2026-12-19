@@ -12,7 +12,8 @@ use crate::{
     fetch_problem::fetch_problem,
     fetch_stats::fetch_stats,
     manage_problems::{
-        delete_problem, list_problems, load_problems, mark_attempted, mark_solved, sync_problems,
+        delete_problem, list_problems, load_problems, mark_attempted, mark_solved, mark_unsolved,
+        sync_problems,
     },
 };
 use anyhow::{Context, Result};
@@ -44,6 +45,8 @@ struct Args {
     list: bool,
     #[arg(long)]
     solved: Option<u64>,
+    #[arg(long)]
+    unsolve: Option<u64>,
     #[arg(long)]
     delete: Option<u64>,
 }
@@ -106,10 +109,15 @@ fn main() -> Result<()> {
         return Ok(());
     }
 
-    // Solved
+    // Mark solved
     if let Some(id) = args.solved {
         mark_solved(id, &config)?;
         println!("Problem {id} marked as solved!");
+        return Ok(());
+    }
+    // Mark unsolved
+    if let Some(id) = args.unsolve {
+        mark_unsolved(id, &config)?;
         return Ok(());
     }
 

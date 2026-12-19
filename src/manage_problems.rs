@@ -107,6 +107,23 @@ pub fn mark_solved(id: u64, config: &Config) -> Result<()> {
     Ok(())
 }
 
+pub fn mark_unsolved(id: u64, config: &Config) -> Result<()> {
+    let (problems_path, mut problems) = load_problems(config)?;
+
+    if problems.solved.contains(&id) {
+        problems.solved.retain(|&x| x != id);
+
+        save_problems(&problems_path, &problems)?;
+        println!("Problem {} has been removed from your solved list.", id);
+    } else {
+        println!(
+            "The problem you are trying to remove isn't in your solved list, run lc --list to view your problem list."
+        );
+    }
+
+    return Ok(());
+}
+
 pub fn mark_attempted(id: u64, config: &Config) -> Result<()> {
     let (path, mut problems) = load_problems(config)?;
 
