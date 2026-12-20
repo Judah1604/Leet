@@ -1,6 +1,5 @@
 # Leet
 
-
 Leet helps developers set up their local workspace for LeetCode problems instantly. It fetches problem details, formats the description into readable text, and generates a starter file with the correct boilerplate code for your chosen language. Instead of manually copying HTML descriptions or searching for code snippets on the website, this tool handles the setup so you can start coding immediately.
 
 ## Installation

@@ -89,6 +89,7 @@ fn main() -> Result<()> {
         }
     };
 
+    // List problems
     if let Some(list_type) = args.list {
         let (path, _) = load_problems(&config)?;
         println!("Problems path: {}", path.display());
