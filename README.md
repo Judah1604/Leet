@@ -1,35 +1,109 @@
 # Leet
 
-Leet helps developers set up their local workspace for LeetCode problems instantly. It fetches problem details, formats the description into readable text, and generates a starter file with the correct boilerplate code for your chosen language. Instead of manually copying HTML descriptions or searching for code snippets on the website, this tool handles the setup so you can start coding immediately.
+Your local LeetCode workspace companion.
+
+Leet is a command-line tool built in Rust that brings LeetCode into your local development environment. Fetch problems, discover new challenges, generate language-specific starter files, track your progress, and open problems directly in your preferred editor.
+
+Spend less time setting up and more time solving problems.
+
+## Features
+
+- **Automatic Boilerplate Generation:** Fetch language-specific starter code directly from LeetCode.
+- **Random Problem Selection:** Discover new problems with optional difficulty filtering.
+- **Attempted Problem Exclusion:** Random selection avoids problems you have already attempted locally.
+- **Interactive Problem Preview:** Preview a randomly selected problem before deciding whether to solve it.
+- **Rich Terminal Rendering:** Display formatted problem descriptions using Markdown rendering.
+- **Multi-Language Support:** JavaScript, TypeScript, Rust, Python, C++, Java, Go, and C.
+- **Editor Integration:** Open generated files directly in your preferred editor.
+- **Window Preferences:** Choose whether to reuse an existing editor window or open a new one.
+- **Local Caching:** Cache problem metadata and descriptions for faster retrieval.
+- **Automatic Cache Recovery:** Rebuild missing or incompatible cache files.
+- **Progress Tracking:** Track, list, and manage attempted and solved problems locally.
+- **User Statistics:** View your LeetCode ranking and accepted submission counts.
+- **Overwrite Protection:** Prevent accidental overwriting of existing solutions.
+- **Configurable Defaults:** Personalize your workflow through persistent configuration.
 
 ## Installation
 
-Clone the repository to your local machine:
+Ensure you have [Rust and Cargo](https://rustup.rs/) installed.
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/Judah1604/Leet.git
+cd Leet
 ```
 
-Navigate into the project directory and build the binary using Cargo:
+Install Leet globally using Cargo:
 
 ```bash
-cd Leet
+cargo install --path .
+```
+
+Alternatively, build the executable manually:
+
+```bash
 cargo build --release
 ```
 
-The compiled binary will be available at `target/release/lc`. You can move it to a directory in your system PATH for global access, or run it directly from the target directory.
+The compiled binary will be available at:
+
+- Windows: `target/release/lc.exe`
+- Linux and macOS: `target/release/lc`
+
+You can move the executable to a directory in your system PATH for global access.
+
+## Quick Start
+
+Fetch a problem by its LeetCode ID:
+
+```bash
+lc 1
+```
+
+Discover a random problem:
+
+```bash
+lc --random
+```
+
+Find a random problem of a specific difficulty:
+
+```bash
+lc --random medium
+```
+
+View your LeetCode statistics:
+
+```bash
+lc --stats
+```
+
+List your solved problems:
+
+```bash
+lc --list solved
+```
 
 ## Configuration
 
-Leet stores your default preferences in a `config.toml` file in your OS config directory, so `lc` works from any folder:
+Leet stores your preferences in a `config.toml` file inside your operating system's configuration directory.
 
-- Windows: `%APPDATA%\lc\config.toml`
-- macOS: `~/Library/Application Support/lc/config.toml`
-- Linux: `~/.config/lc/config.toml`
+| Platform | Location |
+| :--- | :--- |
+| Windows | `%APPDATA%\lc\config.toml` |
+| macOS | `~/Library/Application Support/lc/config.toml` |
+| Linux | `~/.config/lc/config.toml` |
 
-You don't need to create it by hand. The first time you run `lc`, it asks for your problems folder, default language, display options, preferred editor, and LeetCode username, then saves them there. Run `lc --config` to see the file's location and current settings.
+The configuration file is automatically created through an interactive setup when you first run Leet.
 
-Example `config.toml`:
+Run the following command to view your current configuration and its location:
+
+```bash
+lc --config
+```
+
+### Example Configuration
 
 ```toml
 directory = "C:/Users/HP/Documents/GitHub/LeetCode"
@@ -37,136 +111,263 @@ default_language = "javascript"
 show_description = false
 open_in_editor = true
 default_editor = "zed"
+reuse_editor_window = true
 username = "johndoe"
 ```
 
-- **directory**: The path where problem files will be saved.
-- **default_language**: The programming language used when skipping interactive prompts.
-- **show_description**: Whether to print the problem description to the terminal after fetching.
-- **open_in_editor**: Whether to automatically open the generated file in your chosen editor.
-- **default_editor**: The editor to use when opening files (e.g., zed, vscode, neovim).
-- **username**: Your LeetCode username, used for fetching stats.
+| Option | Description |
+| :--- | :--- |
+| `directory` | Directory where generated problem files are stored. |
+| `default_language` | Preferred programming language. |
+| `show_description` | Whether to display problem descriptions in the terminal. |
+| `open_in_editor` | Whether to automatically open generated files. |
+| `default_editor` | Preferred code editor. |
+| `username` | LeetCode username used for retrieving statistics. |
 
 ## Usage
 
-Run the `lc` command followed by a LeetCode problem number. The tool will prompt you to select a programming language and configure output options through an interactive interface.
+### Fetching Problems
+
+Run `lc` followed by a LeetCode problem number:
 
 ```bash
-./target/release/lc 1
+lc 224
 ```
 
-If you prefer to specify arguments directly via the command line, you can use flags to skip the interactive prompts:
+Leet retrieves the problem information, generates a starter file containing the description and language-specific boilerplate, and optionally opens it in your configured editor.
+
+You can also specify a programming language:
 
 ```bash
-./target/release/lc 1 --lang rust
+lc 224 --lang rust
 ```
 
-### Flags
+### Random Problems
+
+Use the `--random` flag to discover a problem:
+
+```bash
+lc --random
+```
+
+Optionally, specify a difficulty:
+
+```bash
+lc --random easy
+lc --random medium
+lc --random hard
+```
+
+Random problem selection:
+
+1. Loads the local problem cache.
+2. Excludes previously attempted problems.
+3. Applies the requested difficulty filter.
+4. Selects a random matching problem.
+5. Displays its title and difficulty.
+6. Optionally displays the formatted problem description.
+7. Asks whether you would like to proceed.
+8. Generates the starter file and optionally opens your editor.
+
+This allows you to discover and preview problems without browsing the LeetCode website.
+
+### Available Flags
 
 | Flag | Description |
 | :--- | :--- |
-| `--lang <LANG>` | Language to use when not reusing the previous configuration. |
-| `--config` | Print the current configuration and exit. |
-| `--update` | Refresh the local problem list cache. On its own (`lc --update`) it refreshes, prints how many problems were cached, and exits. With a problem number (`lc 1 --update`) it refreshes before looking the problem up. |
-| `--stats` | Fetch and display LeetCode submission statistics for the configured username. |
-| `--sync` | Scan your workspace directory and update the local `problems.toml` log with all found problem IDs. |
-| `--list` | List all problems in your workspace directory with their status (solved/attempted). |
-| `--solved <ID>` | Manually mark a specific problem ID as solved in the local log. |
-| `--delete <ID>` | Delete a problem file and remove it from the local log. |
+| `--lang <LANG>` | Specify a programming language. |
+| `--config` | Display the current configuration. |
+| `--update` | Refresh the local problem cache. |
+| `--stats` | Display statistics for the configured LeetCode username. |
+| `--sync` | Synchronize the local progress log with workspace files. |
+| `--list attempted` | List attempted problems. |
+| `--list solved` | List solved problems. |
+| `--solved <ID>` | Mark a problem as solved locally. |
+| `--unsolve <ID>` | Remove a problem's solved status. |
+| `--delete <ID>` | Delete a problem file and remove its tracking entry. |
+| `--random [DIFFICULTY]` | Select a random unattempted problem, optionally filtered by difficulty. |
+| `--help` | Display available commands and options. |
 
-When running without flags, the CLI guides you through:
-1. Entering the problem number.
-2. Confirming if you want to use the previous configuration from `config.toml` (on first run, setting it up instead).
-3. Selecting a language if not using defaults.
-4. Choosing whether to show the description in the terminal.
-5. Deciding whether to open the file in your configured editor.
+## Supported Languages
 
-The tool performs the following actions:
-1. Looks up the problem number in the local cache (see [Caching](#caching)), then queries the LeetCode GraphQL API for the problem metadata.
-2. Converts the HTML problem description into plain text.
-3. Creates a new file in your configured directory with the problem title, difficulty, description, and language-specific boilerplate code.
-4. Optionally opens the new file in your configured code editor if enabled.
+| Language | Identifier |
+| :--- | :--- |
+| JavaScript | `javascript` |
+| TypeScript | `typescript` |
+| Rust | `rust` |
+| Python | `python` |
+| C++ | `cpp` |
+| Java | `java` |
+| Go | `go` |
+| C | `c` |
+
+## Supported Editors
+
+Leet integrates with the following editors:
+
+- Zed
+- Visual Studio Code
+- Cursor
+- Neovim
+- Vim
+- Sublime Text
+- Helix
+- Windsurf
+- Emacs
+
+Ensure your preferred editor's command-line executable is available in your system PATH.
+
+Interactive workflows may also allow you to choose your window preference before opening a problem.
+
+Window reuse behaviour depends on the capabilities of the selected editor.
 
 ## Caching
 
-LeetCode's API looks problems up by slug (e.g. `two-sum`), not by number. To translate a number into a slug without paging through the whole problem list every time, Leet keeps a local copy of the list (id, slug, and title for every problem).
+LeetCode's GraphQL API retrieves individual problems by their title slug rather than their frontend problem number.
 
-- **Location**: `problems.json` inside an `lc` folder in your OS cache directory:
-  - Windows: `%LOCALAPPDATA%\lc\problems.json`
-  - macOS: `~/Library/Caches/lc/problems.json`
-  - Linux: `~/.cache/lc/problems.json`
-- **First run**: The full list is downloaded once (a few thousand problems, fetched 100 at a time) and saved.
-- **Afterwards**: Lookups are read from the cache, so only the problem itself is fetched from LeetCode.
-- **New problems**: If a number is higher than any cached problem, Leet assumes it's newly released and refreshes the list automatically. To avoid repeated downloads on typos, this auto-refresh is skipped if the cache was updated within the last hour, and numbers at or below the highest cached one never trigger it. Use `--update` to force a refresh.
-- **Manual refresh**: Run `lc --update` at any time. A missing or corrupt cache file is simply rebuilt, so deleting it is always safe.
+Leet maintains a local problem cache to avoid repeatedly downloading the entire problem list.
+
+The cache currently stores:
+
+- Problem ID
+- Title
+- Title slug
+- Difficulty
+- Formatted problem description
+
+Language-specific code snippets are retrieved separately from LeetCode when needed.
+
+### Cache Location
+
+The cache is stored in a `problems.json` file inside your operating system's cache directory.
+
+| Platform | Location |
+| :--- | :--- |
+| Windows | `%LOCALAPPDATA%\lc\problems.json` |
+| macOS | `~/Library/Caches/lc/problems.json` |
+| Linux | `~/.cache/lc/problems.json` |
+
+### Cache Behaviour
+
+- **First Run:** Downloads the problem list and stores it locally.
+- **Subsequent Runs:** Uses cached problem information for lookups, random selection, and difficulty filtering.
+- **New Problems:** Automatically refreshes the cache when a requested problem ID exceeds the highest cached ID, subject to a refresh cooldown.
+- **Automatic Recovery:** Missing, corrupted, or incompatible caches can be rebuilt automatically.
+- **Manual Refresh:** Force a cache refresh whenever necessary.
+
+```bash
+lc --update
+```
+
+You can also refresh the cache before fetching a specific problem:
+
+```bash
+lc 224 --update
+```
+
+The initial cache download may take some time because problem descriptions are included.
 
 ## Progress Tracking
 
-Leet includes a lightweight progress tracking system that maintains a local log of your attempted and solved problems. This data is stored in a `problems.toml` file within your configured problems directory.
+Leet maintains a lightweight local progress log in a `problems.toml` file within your configured workspace directory.
 
-### Syncing Workspace
+This log tracks attempted and solved problem IDs independently of your LeetCode account.
 
-The `--sync` flag scans your entire problems directory and updates the local log to match the files currently on your disk. This is useful if you've manually created files or switched machines.
+### Synchronizing Your Workspace
+
+Scan your workspace and synchronize the progress log with existing problem files:
 
 ```bash
 lc --sync
 ```
 
+This is useful when importing existing solutions, manually creating files, or switching machines.
+
 ### Listing Problems
 
-The `--list` flag displays all problems found in your workspace directory, marking them with a checkmark (✓) if they are recorded as solved, or a circle (○) if they are only attempted.
+List attempted problems:
 
 ```bash
-lc --list
+lc --list attempted
+```
+
+List solved problems:
+
+```bash
+lc --list solved
 ```
 
 ### Marking Problems as Solved
 
-You can manually mark a problem as solved using the `--solved` flag followed by the problem ID. This updates the local log without needing to interact with the LeetCode API.
+Mark a problem as solved in your local progress log:
 
 ```bash
-lc --solved 1
+lc --solved 224
+```
+
+### Removing Solved Status
+
+Remove a problem's solved status without deleting its solution file:
+
+```bash
+lc --unsolve 224
 ```
 
 ### Deleting Problems
 
-You can delete a problem file and remove it from your tracking log using the `--delete` flag followed by the problem ID. You will be asked to confirm the deletion.
+Delete a problem file and remove its entry from the local progress log:
 
 ```bash
-lc --delete 1
+lc --delete 224
 ```
 
-## Features
+Leet requests confirmation before deleting the file.
 
-- **Automatic Boilerplate Generation**: Fetches the initial code snippet for your selected language directly from LeetCode.
-- **Readable Descriptions**: Converts HTML-formatted problem statements into clean, plain text for easier reading in your editor.
-- **Multi-Language Support**: Supports JavaScript, TypeScript, Rust, Python, C++, Java, Go, and C.
-- **Interactive CLI**: Uses intuitive prompts to guide you through language selection and configuration.
-- **Editor Integration**: Automatically opens the generated file in your configured editor (Zed, VS Code, Neovim, Vim, Sublime, Helix, Windsurf, Emacs, or Cursor).
-- **Overwrite Protection**: Checks for existing files to prevent overwriting previous work.
-- **Local Problem Cache**: Stores the problem list locally so number lookups don't hit the network (see [Caching](#caching)).
-- **Configurable Defaults**: Use `config.toml` to set your preferred directory, language, behavior, and editor.
-- **User Stats**: Fetches and displays your LeetCode ranking and accepted submission counts by difficulty.
-- **Progress Tracking**: Locally tracks attempted and solved problems via `problems.toml`, with commands to sync, list, update status, and delete entries.
+## User Statistics
+
+Retrieve statistics for the LeetCode username specified in your configuration:
+
+```bash
+lc --stats
+```
+
+Leet displays information including:
+
+- Global ranking
+- Total accepted problems
+- Easy problems solved
+- Medium problems solved
+- Hard problems solved
+
+Unlike local progress tracking, these statistics are retrieved directly from LeetCode.
 
 ## Technologies Used
 
-| Technology | Description |
+| Technology | Purpose |
 | :--- | :--- |
-| [Rust](https://www.rust-lang.org/) | Systems programming language used for performance and safety. |
-| [Clap](https://crates.io/crates/clap) | Command-line argument parser for handling user inputs. |
-| [Reqwest](https://crates.io/crates/reqwest) | HTTP client for making API requests to LeetCode. |
-| [Serde](https://crates.io/crates/serde) | Framework for serializing and deserializing JSON data. |
-| [Inquire](https://crates.io/crates/inquire) | Library for building interactive terminal prompts. |
-| [Html2Text](https://crates.io/crates/html2text) | Converts HTML content into readable plain text. |
-| [Toml](https://crates.io/crates/toml) | Parses configuration files for default settings. |
-| [num-format](https://crates.io/crates/num-format) | Formats numbers with locale-specific separators (e.g., commas for thousands). |
+| [Rust](https://www.rust-lang.org/) | Core programming language. |
+| [Clap](https://crates.io/crates/clap) | Command-line argument parsing and validation. |
+| [Reqwest](https://crates.io/crates/reqwest) | HTTP requests to the LeetCode GraphQL API. |
+| [Serde](https://crates.io/crates/serde) | Data serialization and deserialization. |
+| [Serde JSON](https://crates.io/crates/serde_json) | JSON parsing and cache management. |
+| [Inquire](https://crates.io/crates/inquire) | Interactive terminal prompts. |
+| [Html2Text](https://crates.io/crates/html2text) | HTML-to-text conversion. |
+| [Termimad](https://crates.io/crates/termimad) | Rich Markdown rendering in the terminal. |
+| [Rand](https://crates.io/crates/rand) | Random problem selection. |
+| [Anyhow](https://crates.io/crates/anyhow) | Error handling and propagation. |
+| [TOML](https://crates.io/crates/toml) | Configuration and progress storage. |
+| [num-format](https://crates.io/crates/num-format) | Human-readable number formatting. |
 
-## Author Info
+## Author
 
-- X: [https://x.com/janusmakes](https://x.com/janusmakes)
+Built by Judah.
+
+- GitHub: [Judah1604](https://github.com/Judah1604)
+- X: [@janusmakes](https://x.com/janusmakes)
+
+---
+
+Leet is an independent developer tool and is not officially affiliated with LeetCode.
 
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![CLI](https://img.shields.io/badge/CLI-Tool-brightgreen?style=for-the-badge)](https://en.wikipedia.org/wiki/Command-line_interface)
-
-[![Readme was generated by Dokugen](https://img.shields.io/badge/Readme%20was%20generated%20by-Dokugen-brightgreen)](https://dokugen.samueltuoyo.com)

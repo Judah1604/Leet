@@ -88,7 +88,7 @@ pub fn fetch_problem(
 
 const RECENT_REFRESH: Duration = Duration::from_secs(60 * 60);
 
-fn find_slug(id: u64, force_update: bool) -> Result<Option<String>> {
+pub fn find_slug(id: u64, force_update: bool) -> Result<Option<String>> {
     let lookup = |problems: &[cache::ProblemSummary]| {
         problems.iter().find(|p| p.id == id).map(|p| p.slug.clone())
     };
@@ -98,7 +98,6 @@ fn find_slug(id: u64, force_update: bool) -> Result<Option<String>> {
             if let Some(slug) = lookup(&problems) {
                 return Ok(Some(slug));
             }
-            // Ids are sequential, so a gap below the max isn't a new problem.
             let max_id = problems.iter().map(|p| p.id).max().unwrap_or(0);
             let recently_refreshed = cache::cache_age().is_some_and(|age| age < RECENT_REFRESH);
             if id <= max_id || recently_refreshed {
@@ -122,7 +121,7 @@ pub fn gql(query: &str, variables: Value) -> Result<Value> {
     Ok(serde_json::from_str(&text)?)
 }
 
-fn find_snippet(q: &Value, lang: &str) -> Option<String> {
+pub fn find_snippet(q: &Value, lang: &str) -> Option<String> {
     q["codeSnippets"]
         .as_array()?
         .iter()

@@ -3,6 +3,7 @@ mod config;
 mod fetch_editor;
 mod fetch_lang;
 mod fetch_problem;
+mod fetch_random;
 mod fetch_stats;
 mod manage_problems;
 mod open_editor;
@@ -10,6 +11,7 @@ mod write_problem;
 
 use crate::{
     fetch_problem::fetch_problem,
+    fetch_random::fetch_random,
     fetch_stats::fetch_stats,
     manage_problems::{
         delete_problem, list_problems, load_problems, mark_attempted, mark_solved, mark_unsolved,
@@ -28,6 +30,14 @@ enum ListType {
     Unsolved,
     Solved,
     Attempted,
+}
+
+#[derive(Debug, Clone, ValueEnum)]
+enum Difficulty {
+    All,
+    Easy,
+    Medium,
+    Hard,
 }
 
 #[derive(Parser, Debug)]
@@ -56,6 +66,8 @@ struct Args {
     delete: Option<u64>,
     #[arg(long, value_enum)]
     list: Option<ListType>,
+    #[arg(long, value_enum, num_args = 0..=1, default_missing_value = "all")]
+    random: Option<Difficulty>,
 }
 
 fn main() -> Result<()> {
@@ -103,6 +115,27 @@ fn main() -> Result<()> {
             }
             ListType::Attempted => {
                 list_problems(&config, "attempted".to_string())?;
+            }
+        }
+        return Ok(());
+    }
+
+    // Fetch random
+    if let Some(difficulty) = args.random {
+        println!("Fetching random problem...");
+
+        match difficulty {
+            Difficulty::All => {
+                fetch_random("all".to_string(), &config)?;
+            }
+            Difficulty::Easy => {
+                fetch_random("Easy".to_string(), &config)?;
+            }
+            Difficulty::Medium => {
+                fetch_random("Medium".to_string(), &config)?;
+            }
+            Difficulty::Hard => {
+                fetch_random("Hard".to_string(), &config)?;
             }
         }
         return Ok(());

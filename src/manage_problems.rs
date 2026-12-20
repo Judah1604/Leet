@@ -10,8 +10,8 @@ use std::{
 #[derive(Serialize, Deserialize, Debug, Default)]
 #[serde(default)]
 pub struct Problems {
-    attempted: Vec<u64>,
-    solved: Vec<u64>,
+    pub attempted: Vec<u64>,
+    pub solved: Vec<u64>,
 }
 
 pub fn load_problems(config: &Config) -> Result<(PathBuf, Problems)> {

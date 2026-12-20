@@ -14,8 +14,10 @@ dirs = "7.0.0"
 html2text = "0.17.4"
 inquire = "0.9.5"
 num-format = "0.4.4"
+rand = "0.10.5"
 reqwest = { version = "0.13.5", features = ["blocking", "json"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+termimad = "0.35.5"
 toml = "1.2.3"
 toml_edit = "0.25.21"

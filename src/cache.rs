@@ -9,7 +9,7 @@ use std::time::Duration;
 const LIST_QUERY: &str = r#"
 query problemsetQuestionList($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
   problemsetQuestionList: questionList(categorySlug: $categorySlug, limit: $limit, skip: $skip, filters: $filters) {
-    questions: data { frontendQuestionId: questionFrontendId titleSlug title }
+    questions: data { frontendQuestionId: questionFrontendId titleSlug title difficulty, content }
   }
 }"#;
 
@@ -20,6 +20,8 @@ pub struct ProblemSummary {
     pub id: u64,
     pub slug: String,
     pub title: String,
+    pub difficulty: String,
+    pub description: String,
 }
 
 fn cache_path() -> Option<PathBuf> {
@@ -64,6 +66,13 @@ pub fn fetch_all_problems() -> Result<Vec<ProblemSummary>> {
                 id: q["frontendQuestionId"].as_str()?.parse().ok()?,
                 slug: q["titleSlug"].as_str()?.to_string(),
                 title: q["title"].as_str()?.to_string(),
+                difficulty: q["difficulty"].as_str()?.to_string(),
+                description: {
+                    match q["content"].as_str() {
+                        Some(html) => html2text::from_read(html.as_bytes(), 80).unwrap(),
+                        None => "(description unavailable, probably a premium problem)".to_string(),
+                    }
+                },
             })
         }));
         print!("\rFetched {} problems...", problems.len());
