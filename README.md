@@ -67,37 +67,37 @@ lc 1
 Discover a random problem:
 
 ```bash
-lc --random
+lc random
 ```
 
 Find a random problem of a specific difficulty:
 
 ```bash
-lc --random medium
+lc random medium
 ```
 
 Fetch the daily challenge:
 
 ```bash
-lc --daily
+lc daily
 ```
 
 Open an existing solution:
 
 ```bash
-lc 224 --open editor
+lc open 224 editor
 ```
 
 View your LeetCode statistics:
 
 ```bash
-lc --stats
+lc stats
 ```
 
 List your solved problems:
 
 ```bash
-lc --list solved
+lc list solved
 ```
 
 ## Configuration
@@ -115,19 +115,19 @@ The configuration file is automatically created through an interactive setup whe
 Run the following command to view your current configuration and its location:
 
 ```bash
-lc --config
+lc config show
 ```
 
 Edit your configuration interactively in the terminal without requesting a problem ID:
 
 ```bash
-lc --config edit
+lc config edit
 ```
 
 Alternatively, open the configuration file in your preferred editor:
 
 ```bash
-lc --config open
+lc config open
 ```
 
 ### Example Configuration
@@ -172,18 +172,18 @@ lc 224 --lang rust
 
 ### Random Problems
 
-Use the `--random` flag to discover a problem:
+Use the `random` subcommand to discover a problem:
 
 ```bash
-lc --random
+lc random
 ```
 
 Optionally, specify a difficulty:
 
 ```bash
-lc --random easy
-lc --random medium
-lc --random hard
+lc random easy
+lc random medium
+lc random hard
 ```
 
 Random problem selection:
@@ -204,7 +204,7 @@ This allows you to discover and preview problems without browsing the LeetCode w
 Retrieve the current daily coding challenge:
 
 ```bash
-lc --daily
+lc daily
 ```
 
 Preview the challenge and proceed through the same interactive workflow used for random problems.
@@ -214,40 +214,54 @@ Preview the challenge and proceed through the same interactive workflow used for
 Open a problem on LeetCode in your default browser:
 
 ```bash
-lc 224 --open browser
+lc open 224 browser
 ```
 
 Open an existing local solution in your configured editor:
 
 ```bash
-lc 224 --open editor
+lc open 224 editor
 ```
 
 Leet discovers solution files regardless of the configured default language. If multiple solutions exist for the same problem, an interactive menu lets you choose which file to open.
+
+### Available Commands
+
+| Command | Description |
+| :--- | :--- |
+| `lc <ID>` | Fetch a problem by ID. |
+| `lc config show` | Display the current configuration. |
+| `lc config edit` | Edit configuration interactively. |
+| `lc config open` | Open configuration in your editor. |
+| `lc daily` | Retrieve the daily challenge. |
+| `lc open <ID> browser` | Open a problem in the browser. |
+| `lc open <ID> editor` | Open an existing local solution. |
+| `lc profile` | Open your LeetCode profile. |
+| `lc update` | Refresh the local problem cache. |
+| `lc stats` | Display LeetCode statistics. |
+| `lc sync` | Synchronize progress with workspace files. |
+| `lc list attempted` | List attempted problems. |
+| `lc list unsolved` | List unsolved problems. |
+| `lc list solved` | List solved problems. |
+| `lc solved <ID>` | Mark a problem as solved. |
+| `lc unsolve <ID>` | Remove a problem's solved status. |
+| `lc delete <ID>` | Delete a problem and its tracking entry. |
+| `lc random [DIFFICULTY]` | Select a random unattempted problem (defaults to all difficulties). |
 
 ### Available Flags
 
 | Flag | Description |
 | :--- | :--- |
-| `--lang <LANG>` | Specify a programming language. |
-| `--config` | Display the current configuration. |
-| `--config edit` | Edit configuration interactively in the terminal. |
-| `--config open` | Open the configuration file in your editor. |
-| `--daily` | Retrieve the current daily challenge. |
-| `<ID> --open browser` | Open a problem in the default browser. |
-| `<ID> --open editor` | Open an existing local solution. |
-| `--open-profile` | Open your LeetCode profile in the default browser. |
-| `--update` | Refresh the local problem cache. |
-| `--stats` | Display statistics for the configured LeetCode username. |
-| `--sync` | Synchronize the local progress log with workspace files. |
-| `--list [attempted]` | List attempted problems (default). |
-| `--list unsolved` | List unsolved problems. |
-| `--list solved` | List solved problems. |
-| `--solved <ID>` | Mark a problem as solved locally. |
-| `--unsolve <ID>` | Remove a problem's solved status. |
-| `--delete <ID>` | Delete a problem file and remove its tracking entry. |
-| `--random [DIFFICULTY]` | Select a random unattempted problem, optionally filtered by difficulty. |
-| `--help` | Display available commands and options. |
+| `--lang <LANG>` | Override the default language when fetching a problem. |
+| `--update` | Refresh the cache before fetching a problem. |
+| `--help` | Display help for Leet or a subcommand. |
+| `--version` | Display the installed version. |
+
+```bash
+lc --help
+lc random --help
+lc config --help
+```
 
 ## Supported Languages
 
@@ -319,7 +333,7 @@ The cache is stored in a `problems.json` file inside your operating system's cac
 - **Manual Refresh:** Force a cache refresh whenever necessary.
 
 ```bash
-lc --update
+lc update
 ```
 
 You can also refresh the cache before fetching a specific problem:
@@ -341,24 +355,23 @@ This log tracks attempted and solved problem IDs independently of your LeetCode 
 Scan your workspace and synchronize the progress log with existing problem files:
 
 ```bash
-lc --sync
+lc sync
 ```
 
 This is useful when importing existing solutions, manually creating files, or switching machines.
 
 ### Listing Problems
 
-List attempted problems (the default):
+List attempted problems:
 
 ```bash
-lc --list
-lc --list attempted
+lc list attempted
 ```
 
 List unsolved problems:
 
 ```bash
-lc --list unsolved
+lc list unsolved
 ```
 
 Problems with multiple solution files appear only once in the attempted list.
@@ -366,7 +379,7 @@ Problems with multiple solution files appear only once in the attempted list.
 List solved problems:
 
 ```bash
-lc --list solved
+lc list solved
 ```
 
 ### Marking Problems as Solved
@@ -374,7 +387,7 @@ lc --list solved
 Mark a problem as solved in your local progress log:
 
 ```bash
-lc --solved 224
+lc solved 224
 ```
 
 ### Removing Solved Status
@@ -382,7 +395,7 @@ lc --solved 224
 Remove a problem's solved status without deleting its solution file:
 
 ```bash
-lc --unsolve 224
+lc unsolve 224
 ```
 
 ### Deleting Problems
@@ -390,7 +403,7 @@ lc --unsolve 224
 Delete a problem file and remove its entry from the local progress log:
 
 ```bash
-lc --delete 224
+lc delete 224
 ```
 
 Leet requests confirmation before deleting the file.
@@ -400,7 +413,7 @@ Leet requests confirmation before deleting the file.
 Retrieve statistics for the LeetCode username specified in your configuration:
 
 ```bash
-lc --stats
+lc stats
 ```
 
 Leet displays information including:
@@ -416,7 +429,7 @@ Unlike local progress tracking, these statistics are retrieved directly from Lee
 Open your configured LeetCode profile in your default browser:
 
 ```bash
-lc --open-profile
+lc profile
 ```
 
 ## Technologies Used
@@ -448,6 +461,7 @@ Built by Judah.
 ---
 
 Leet is an independent developer tool and is not officially affiliated with LeetCode.
+[Download Leet for Windows](https://github.com/Judah1604/Leet/releases/latest/download/lc.exe)
 
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![CLI](https://img.shields.io/badge/CLI-Tool-brightgreen?style=for-the-badge)](https://en.wikipedia.org/wiki/Command-line_interface)
