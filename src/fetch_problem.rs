@@ -1,7 +1,15 @@
-use crate::{cache, fetch_editor::Editor, fetch_lang::Lang, write_problem::write_problem};
+use crate::{
+    cache::{self, ProblemSummary},
+    config::Config,
+    fetch_editor::{Editor, find_editor},
+    fetch_lang::{Lang, find_lang},
+    write_problem::write_problem,
+};
 use anyhow::Result;
+use inquire::Confirm;
 use serde_json::{Value, json};
 use std::time::Duration;
+use termimad::print_text;
 
 pub fn fetch_problem(
     code: u64,
@@ -58,7 +66,7 @@ pub fn fetch_problem(
 
     if show_descrip {
         println!("Description:");
-        println!("{}", description);
+        print_text(&description);
     }
 
     match write_problem(
@@ -121,7 +129,7 @@ pub fn gql(query: &str, variables: Value) -> Result<Value> {
     Ok(serde_json::from_str(&text)?)
 }
 
-pub fn find_snippet(q: &Value, lang: &str) -> Option<String> {
+fn find_snippet(q: &Value, lang: &str) -> Option<String> {
     q["codeSnippets"]
         .as_array()?
         .iter()
@@ -130,56 +138,75 @@ pub fn find_snippet(q: &Value, lang: &str) -> Option<String> {
         .map(String::from)
 }
 
-// pub fn proceed_and_fetch_snippet(lang: &str, ) -> Result<()> {
-//     let proceed_prompt = Confirm::new("Would you like to proceed with this?")
-//         .with_default(true)
-//         .prompt()?;
+pub fn proceed_with_problem(problem: &ProblemSummary, config: &Config) -> Result<()> {
+    let descrip_slug = Confirm::new("Show description?")
+        .with_default(true)
+        .prompt()?;
 
-//     if proceed_prompt {
-//         let Some(lang) = find_lang(&config.default_language) else {
-//             anyhow::bail!("Unsupported language: {0}", config.default_language);
-//         };
-//         let Some(editor) = find_editor(&config.default_editor) else {
-//             anyhow::bail!("Unsupported editor: {0}", config.default_editor);
-//         };
+    if descrip_slug {
+        println!("Description:");
+        print_text(&problem.description);
+    }
 
-//         let loaded_snippet = fetch_snippet(&problem.slug, lang)?;
-//         let Some(snippet) = loaded_snippet else {
-//             println!("Couldnt fetch snippet for problem");
-//             return Ok(());
-//         };
+    let open_link = Confirm::new("Do you want to view this problem in your browser?")
+        .with_default(false)
+        .prompt()?;
 
-//         let reuse_editor_prompt = Confirm::new("Reuse existing editor window?")
-//             .with_default(true)
-//             .prompt()?;
+    if open_link {
+        open::that(format!("https://leetcode.com/problems/{}/", problem.slug))?;
+    }
 
-//         match write_problem(
-//             problem.id,
-//             &problem.slug,
-//             &problem.title,
-//             &problem.difficulty,
-//             &problem.description,
-//             &snippet,
-//             &lang.ext,
-//             &lang.comment,
-//             config.open_in_editor,
-//             &editor,
-//             &config.directory,
-//             reuse_editor_prompt,
-//         ) {
-//             Ok(_) => {
-//                 println!(" ");
-//             }
-//             Err(err) => {
-//                 println!("Error found in writing to file! {}", err);
-//             }
-//         }
-//     } else {
-//         return Ok(());
-//     }
-// }
+    let proceed_prompt = Confirm::new("Would you like to proceed with this?")
+        .with_default(true)
+        .prompt()?;
 
-pub fn fetch_snippet(slug: &String, lang: &Lang) -> Result<Option<String>> {
+    if proceed_prompt {
+        let Some(lang) = find_lang(&config.default_language) else {
+            anyhow::bail!("Unsupported language: {0}", config.default_language);
+        };
+        let Some(editor) = find_editor(&config.default_editor) else {
+            anyhow::bail!("Unsupported editor: {0}", config.default_editor);
+        };
+
+        let loaded_snippet = fetch_snippet(&problem.slug, lang)?;
+        let Some(snippet) = loaded_snippet else {
+            println!("Couldnt fetch snippet for problem");
+            return Ok(());
+        };
+
+        let reuse_editor_prompt = Confirm::new("Reuse existing editor window?")
+            .with_default(true)
+            .prompt()?;
+
+        match write_problem(
+            problem.id,
+            &problem.slug,
+            &problem.title,
+            &problem.difficulty,
+            &problem.description,
+            &snippet,
+            &lang.ext,
+            &lang.comment,
+            config.open_in_editor,
+            &editor,
+            &config.directory,
+            reuse_editor_prompt,
+        ) {
+            Ok(_) => {
+                println!(" ");
+            }
+            Err(err) => {
+                println!("Error found in writing to file! {}", err);
+            }
+        }
+    } else {
+        return Ok(());
+    }
+
+    return Ok(());
+}
+
+fn fetch_snippet(slug: &String, lang: &Lang) -> Result<Option<String>> {
     let snippet_query = r#"
         query questionData($titleSlug: String!) {
           question(titleSlug: $titleSlug) {
