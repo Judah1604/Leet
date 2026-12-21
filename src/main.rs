@@ -12,6 +12,7 @@ mod open_problem;
 mod write_problem;
 
 use crate::{
+    config::EDITOR_CHOICES,
     fetch_daily::fetch_daily,
     fetch_problem::fetch_problem,
     fetch_random::fetch_random,
@@ -137,12 +138,54 @@ fn main() -> Result<()> {
         }
     };
 
+    let mut doc = raw_text
+        .parse::<DocumentMut>()
+        .with_context(|| format!("Couldn't parse {}", config_path.display()))?;
+
     if let Some(action) = args.config {
         match action {
             ConfigAction::Show => unreachable!(),
 
             ConfigAction::Edit => {
-                // Interactive terminal editing
+                let dir_slug = Text::new("New Directory?")
+                    .with_placeholder("eg: C:/Users/HP/Documents/GitHub/LeetCode")
+                    .with_help_message("Press Enter to submit")
+                    .prompt()?;
+
+                let lang_slug = match args.lang {
+                    Some(l) => l,
+                    None => Select::new("Language?", config::LANGUAGE_CHOICES.to_vec())
+                        .prompt()?
+                        .to_string(),
+                };
+
+                let descrip_slug = Confirm::new("Show description after fetching?")
+                    .with_default(true)
+                    .prompt()?;
+
+                let default_editor = Select::new("Default editor?", EDITOR_CHOICES.to_vec())
+                    .prompt()?
+                    .to_string();
+
+                let open_editor_bool = Confirm::new("Open files in editor?")
+                    .with_default(true)
+                    .prompt()?;
+
+                let username = Text::new("Leetcode Username?")
+                    .with_placeholder("eg: johndoe")
+                    .with_validator(required!("Please enter a valid username"))
+                    .prompt()?;
+
+                doc["directory"] = value(dir_slug);
+                doc["show_description"] = value(descrip_slug);
+                doc["default_language"] = value(lang_slug);
+                doc["default_editor"] = value(default_editor);
+                doc["open_in_editor"] = value(open_editor_bool);
+                doc["username"] = value(username);
+
+                config::write_config_text(&config_path, &doc.to_string())?;
+
+                println!("Your new configuration has been saved successfully.");
             }
 
             ConfigAction::Open => {
@@ -228,10 +271,6 @@ fn main() -> Result<()> {
         }
         return Ok(());
     }
-
-    let mut doc = raw_text
-        .parse::<DocumentMut>()
-        .with_context(|| format!("Couldn't parse {}", config_path.display()))?;
 
     // Sync
     if args.sync {
