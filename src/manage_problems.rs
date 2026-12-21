@@ -130,6 +130,7 @@ pub fn mark_attempted(id: u64, config: &Config) -> Result<()> {
     if !problems.attempted.contains(&id) {
         problems.attempted.push(id);
         problems.attempted.sort_unstable();
+        problems.attempted.dedup();
 
         save_problems(&path, &problems)?;
     }
@@ -146,6 +147,7 @@ fn save_problems(path: &Path, problems: &Problems) -> Result<()> {
 
 pub fn list_problems(config: &Config, filter: String) -> Result<()> {
     let (_, problems) = load_problems(config)?;
+    let mut seen = HashSet::new();
 
     if filter == "attempted" {
         for entry in read_dir(&config.directory)? {
@@ -162,6 +164,9 @@ pub fn list_problems(config: &Config, filter: String) -> Result<()> {
 
             if let Some((id, title)) = problem {
                 if let Ok(id) = id.parse::<u64>() {
+                    if !seen.insert(id) {
+                        continue;
+                    }
                     let title = title.replace('-', " ");
 
                     let status = if problems.solved.contains(&id) {
