@@ -1,9 +1,5 @@
 use crate::{
-    cache::{self, ProblemSummary},
-    config::Config,
-    fetch_editor::{Editor, find_editor},
-    fetch_lang::{Lang, find_lang},
-    write_problem::write_problem,
+    cache::{self, ProblemSummary}, config::Config, fetch_editor::{find_editor, Editor}, fetch_lang::{find_lang, Lang}, manage_problems::mark_attempted, write_problem::write_problem
 };
 use anyhow::Result;
 use inquire::Confirm;
@@ -177,6 +173,8 @@ pub fn proceed_with_problem(problem: &ProblemSummary, config: &Config) -> Result
         let reuse_editor_prompt = Confirm::new("Reuse existing editor window?")
             .with_default(true)
             .prompt()?;
+
+        mark_attempted(problem.id, &config)?;
 
         match write_problem(
             problem.id,

@@ -12,10 +12,16 @@ mod open_problem;
 mod write_problem;
 
 use crate::{
-    fetch_daily::fetch_daily, fetch_problem::fetch_problem, fetch_random::fetch_random, fetch_stats::fetch_stats, manage_problems::{
+    fetch_daily::fetch_daily,
+    fetch_problem::fetch_problem,
+    fetch_random::fetch_random,
+    fetch_stats::fetch_stats,
+    manage_problems::{
         delete_problem, list_problems, load_problems, mark_attempted, mark_solved, mark_unsolved,
         sync_problems,
-    }, open_problem::open_problem
+    },
+    open_editor::open_in_editor,
+    open_problem::open_problem,
 };
 use anyhow::{Context, Result};
 use clap::{Parser, ValueEnum};
@@ -38,6 +44,13 @@ enum ListType {
 }
 
 #[derive(Debug, Clone, ValueEnum)]
+enum ConfigAction {
+    Show,
+    Edit,
+    Open,
+}
+
+#[derive(Debug, Clone, ValueEnum)]
 enum Difficulty {
     All,
     Easy,
@@ -55,8 +68,6 @@ struct Args {
     code: Option<u64>,
     #[arg(short, long)]
     lang: Option<String>,
-    #[arg(long)]
-    config: bool,
     #[arg(long)]
     update: bool,
     #[arg(long)]
@@ -79,6 +90,13 @@ struct Args {
     open: Option<Open>,
     #[arg(long, value_enum, num_args = 0..=1, default_missing_value = "all")]
     random: Option<Difficulty>,
+    #[arg(
+        long,
+        value_enum,
+        num_args = 0..=1,
+        default_missing_value = "show"
+    )]
+    config: Option<ConfigAction>,
 }
 
 fn main() -> Result<()> {
@@ -94,12 +112,19 @@ fn main() -> Result<()> {
     let config_path = config::config_path()?;
     let loaded = config::load_config(&config_path)?;
 
-    if args.config {
+    // Handle Show before consuming loaded
+    if matches!(&args.config, Some(ConfigAction::Show)) {
         println!("Config file: {}", config_path.display());
+
         match &loaded {
-            Some((config, _)) => println!("\n{}", toml::to_string_pretty(config)?),
-            None => println!("\nNo config yet. Run `lc` to set one up."),
+            Some((config, _)) => {
+                println!("\n{}", toml::to_string_pretty(config)?);
+            }
+            None => {
+                println!("\nNo config yet. Run `lc` to set one up.");
+            }
         }
+
         return Ok(());
     }
 
@@ -112,6 +137,29 @@ fn main() -> Result<()> {
         }
     };
 
+    if let Some(action) = args.config {
+        match action {
+            ConfigAction::Show => unreachable!(),
+
+            ConfigAction::Edit => {
+                // Interactive terminal editing
+            }
+
+            ConfigAction::Open => {
+                let Some(editor) = find_editor(&config.default_editor) else {
+                    anyhow::bail!("Unsupported editor: {}", config.default_editor);
+                };
+
+                let reuse_editor_prompt = Confirm::new("Reuse existing editor window?")
+                    .with_default(true)
+                    .prompt()?;
+
+                open_in_editor(&config_path, editor, reuse_editor_prompt);
+            }
+        }
+
+        return Ok(());
+    }
     // List problems
     if let Some(list_type) = args.list {
         let (path, _) = load_problems(&config)?;
