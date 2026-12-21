@@ -1,5 +1,6 @@
 mod cache;
 mod config;
+mod fetch_daily;
 mod fetch_editor;
 mod fetch_lang;
 mod fetch_problem;
@@ -11,14 +12,10 @@ mod open_problem;
 mod write_problem;
 
 use crate::{
-    fetch_problem::fetch_problem,
-    fetch_random::fetch_random,
-    fetch_stats::fetch_stats,
-    manage_problems::{
+    fetch_daily::fetch_daily, fetch_problem::fetch_problem, fetch_random::fetch_random, fetch_stats::fetch_stats, manage_problems::{
         delete_problem, list_problems, load_problems, mark_attempted, mark_solved, mark_unsolved,
         sync_problems,
-    },
-    open_problem::open_problem,
+    }, open_problem::open_problem
 };
 use anyhow::{Context, Result};
 use clap::{Parser, ValueEnum};
@@ -72,6 +69,8 @@ struct Args {
     unsolve: Option<u64>,
     #[arg(long)]
     open_profile: bool,
+    #[arg(long)]
+    daily: bool,
     #[arg(long)]
     delete: Option<u64>,
     #[arg(long, value_enum, num_args = 0..=1, default_missing_value = "attempted")]
@@ -136,8 +135,13 @@ fn main() -> Result<()> {
         let Some(username) = &config.username else {
             anyhow::bail!("No username configured.");
         };
-    
+
         open::that(format!("https://leetcode.com/u/{username}/"))?;
+        return Ok(());
+    }
+
+    if args.daily {
+        fetch_daily(&config)?;
         return Ok(());
     }
 

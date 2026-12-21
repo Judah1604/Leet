@@ -2,15 +2,14 @@ use crate::{
     cache::{load_cache, refresh_cache},
     config::Config,
     fetch_editor::find_editor,
-    fetch_lang::{Lang, find_lang},
-    fetch_problem::{find_snippet, gql},
+    fetch_lang::find_lang,
+    fetch_problem::fetch_snippet,
     manage_problems::load_problems,
     write_problem::write_problem,
 };
 use anyhow::Result;
 use inquire::Confirm;
 use rand::seq::IndexedRandom;
-use serde_json::json;
 use termimad::print_text;
 
 pub fn fetch_random(filter: String, config: &Config) -> Result<()> {
@@ -102,19 +101,4 @@ pub fn fetch_random(filter: String, config: &Config) -> Result<()> {
         }
     }
     return Ok(());
-}
-
-fn fetch_snippet(slug: &String, lang: &Lang) -> Result<Option<String>> {
-    let snippet_query = r#"
-        query questionData($titleSlug: String!) {
-          question(titleSlug: $titleSlug) {
-              codeSnippets { langSlug code }
-          }
-        }
-    "#;
-
-    let resp = gql(snippet_query, json!({ "titleSlug": slug }))?;
-    let q = &resp["data"]["question"];
-
-    Ok(find_snippet(q, &lang.slug))
 }
