@@ -47,6 +47,6 @@ const LANGS: &[Lang] = &[
     },
 ];
 
-pub fn find_lang(slug: &str) -> Option<&'static Lang> {
-    LANGS.iter().find(|l| l.slug == slug)
+pub fn find_lang(query: &str) -> Option<&'static Lang> {
+    LANGS.iter().find(|l| l.slug == query || l.ext == query)
 }

@@ -11,7 +11,7 @@ pub fn fetch_problem(
     folder_path: String,
     force_update: bool,
     editor: &Editor,
-    reuse_editor_window: bool
+    reuse_editor_window: bool,
 ) -> Result<()> {
     println!("Fetching data for ID: {}", code);
 
@@ -73,7 +73,7 @@ pub fn fetch_problem(
         open_editor_bool,
         &editor,
         &folder_path,
-        reuse_editor_window
+        reuse_editor_window,
     ) {
         Ok(_ok) => {
             println!(" ");

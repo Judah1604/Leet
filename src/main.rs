@@ -7,6 +7,7 @@ mod fetch_random;
 mod fetch_stats;
 mod manage_problems;
 mod open_editor;
+mod open_problem;
 mod write_problem;
 
 use crate::{
@@ -17,6 +18,7 @@ use crate::{
         delete_problem, list_problems, load_problems, mark_attempted, mark_solved, mark_unsolved,
         sync_problems,
     },
+    open_problem::open_problem,
 };
 use anyhow::{Context, Result};
 use clap::{Parser, ValueEnum};
@@ -24,6 +26,12 @@ use fetch_editor::find_editor;
 use fetch_lang::find_lang;
 use inquire::{Confirm, CustomType, Select, Text, required};
 use toml_edit::{DocumentMut, value};
+
+#[derive(Debug, Clone, ValueEnum)]
+enum Open {
+    Editor,
+    Browser,
+}
 
 #[derive(Debug, Clone, ValueEnum)]
 enum ListType {
@@ -63,9 +71,13 @@ struct Args {
     #[arg(long)]
     unsolve: Option<u64>,
     #[arg(long)]
+    open_profile: bool,
+    #[arg(long)]
     delete: Option<u64>,
-    #[arg(long, value_enum)]
+    #[arg(long, value_enum, num_args = 0..=1, default_missing_value = "attempted")]
     list: Option<ListType>,
+    #[arg(long, value_enum, requires = "code")]
+    open: Option<Open>,
     #[arg(long, value_enum, num_args = 0..=1, default_missing_value = "all")]
     random: Option<Difficulty>,
 }
@@ -115,6 +127,30 @@ fn main() -> Result<()> {
             }
             ListType::Attempted => {
                 list_problems(&config, "attempted".to_string())?;
+            }
+        }
+        return Ok(());
+    }
+
+    if args.open_profile {
+        let Some(username) = &config.username else {
+            anyhow::bail!("No username configured.");
+        };
+    
+        open::that(format!("https://leetcode.com/u/{username}/"))?;
+        return Ok(());
+    }
+
+    // Open problem
+    if let Some(open_type) = args.open
+        && let Some(code) = args.code
+    {
+        match open_type {
+            Open::Editor => {
+                open_problem(code, "editor".to_string(), &config)?;
+            }
+            Open::Browser => {
+                open_problem(code, "browser".to_string(), &config)?;
             }
         }
         return Ok(());

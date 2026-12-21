@@ -60,6 +60,18 @@ const EDITORS: &[Editor] = &[
         reuse: &[],
         new: &[],
     },
+    Editor {
+        slug: "nano",
+        command: "nano",
+        reuse: &[""],
+        new: &[""],
+    },
+    Editor {
+        slug: "pycharm",
+        command: "pycharm",
+        reuse: &[""],
+        new: &[""],
+    },
 ];
 pub fn find_editor(slug: &str) -> Option<&'static Editor> {
     EDITORS.iter().find(|e| e.slug == slug)
