@@ -9,19 +9,22 @@ Spend less time setting up and more time solving problems.
 ## Features
 
 - **Automatic Boilerplate Generation:** Fetch language-specific starter code directly from LeetCode.
+- **Daily Challenge:** Retrieve the current LeetCode daily challenge directly from the terminal.
 - **Random Problem Selection:** Discover new problems with optional difficulty filtering.
 - **Attempted Problem Exclusion:** Random selection avoids problems you have already attempted locally.
-- **Interactive Problem Preview:** Preview a randomly selected problem before deciding whether to solve it.
+- **Interactive Problem Preview:** Preview a random problem or daily challenge before deciding whether to solve it.
 - **Rich Terminal Rendering:** Display formatted problem descriptions using Markdown rendering.
 - **Multi-Language Support:** JavaScript, TypeScript, Rust, Python, C++, Java, Go, and C.
 - **Editor Integration:** Open generated files directly in your preferred editor.
+- **Multi-Language Solution Discovery:** Open existing solutions regardless of language, with interactive selection when multiple files exist.
+- **Browser Integration:** Open problems and your LeetCode profile in your default browser.
 - **Window Preferences:** Choose whether to reuse an existing editor window or open a new one.
 - **Local Caching:** Cache problem metadata and descriptions for faster retrieval.
 - **Automatic Cache Recovery:** Rebuild missing or incompatible cache files.
 - **Progress Tracking:** Track, list, and manage attempted and solved problems locally.
 - **User Statistics:** View your LeetCode ranking and accepted submission counts.
 - **Overwrite Protection:** Prevent accidental overwriting of existing solutions.
-- **Configurable Defaults:** Personalize your workflow through persistent configuration.
+- **Configurable Defaults:** View and edit persistent configuration directly in the terminal or open it in your preferred editor.
 
 ## Installation
 
@@ -73,6 +76,18 @@ Find a random problem of a specific difficulty:
 lc --random medium
 ```
 
+Fetch the daily challenge:
+
+```bash
+lc --daily
+```
+
+Open an existing solution:
+
+```bash
+lc 224 --open editor
+```
+
 View your LeetCode statistics:
 
 ```bash
@@ -103,6 +118,18 @@ Run the following command to view your current configuration and its location:
 lc --config
 ```
 
+Edit your configuration interactively in the terminal without requesting a problem ID:
+
+```bash
+lc --config edit
+```
+
+Alternatively, open the configuration file in your preferred editor:
+
+```bash
+lc --config open
+```
+
 ### Example Configuration
 
 ```toml
@@ -122,7 +149,8 @@ username = "johndoe"
 | `show_description` | Whether to display problem descriptions in the terminal. |
 | `open_in_editor` | Whether to automatically open generated files. |
 | `default_editor` | Preferred code editor. |
-| `username` | LeetCode username used for retrieving statistics. |
+| `reuse_editor_window` | Preferred editor window reuse behaviour, where supported. |
+| `username` | LeetCode username used for retrieving statistics and opening your profile. |
 
 ## Usage
 
@@ -171,16 +199,49 @@ Random problem selection:
 
 This allows you to discover and preview problems without browsing the LeetCode website.
 
+### Daily Challenge
+
+Retrieve the current daily coding challenge:
+
+```bash
+lc --daily
+```
+
+Preview the challenge and proceed through the same interactive workflow used for random problems.
+
+### Opening Problems
+
+Open a problem on LeetCode in your default browser:
+
+```bash
+lc 224 --open browser
+```
+
+Open an existing local solution in your configured editor:
+
+```bash
+lc 224 --open editor
+```
+
+Leet discovers solution files regardless of the configured default language. If multiple solutions exist for the same problem, an interactive menu lets you choose which file to open.
+
 ### Available Flags
 
 | Flag | Description |
 | :--- | :--- |
 | `--lang <LANG>` | Specify a programming language. |
 | `--config` | Display the current configuration. |
+| `--config edit` | Edit configuration interactively in the terminal. |
+| `--config open` | Open the configuration file in your editor. |
+| `--daily` | Retrieve the current daily challenge. |
+| `<ID> --open browser` | Open a problem in the default browser. |
+| `<ID> --open editor` | Open an existing local solution. |
+| `--open-profile` | Open your LeetCode profile in the default browser. |
 | `--update` | Refresh the local problem cache. |
 | `--stats` | Display statistics for the configured LeetCode username. |
 | `--sync` | Synchronize the local progress log with workspace files. |
-| `--list attempted` | List attempted problems. |
+| `--list [attempted]` | List attempted problems (default). |
+| `--list unsolved` | List unsolved problems. |
 | `--list solved` | List solved problems. |
 | `--solved <ID>` | Mark a problem as solved locally. |
 | `--unsolve <ID>` | Remove a problem's solved status. |
@@ -214,6 +275,8 @@ Leet integrates with the following editors:
 - Helix
 - Windsurf
 - Emacs
+- Nano
+- PyCharm
 
 Ensure your preferred editor's command-line executable is available in your system PATH.
 
@@ -285,11 +348,20 @@ This is useful when importing existing solutions, manually creating files, or sw
 
 ### Listing Problems
 
-List attempted problems:
+List attempted problems (the default):
 
 ```bash
+lc --list
 lc --list attempted
 ```
+
+List unsolved problems:
+
+```bash
+lc --list unsolved
+```
+
+Problems with multiple solution files appear only once in the attempted list.
 
 List solved problems:
 
@@ -341,6 +413,12 @@ Leet displays information including:
 
 Unlike local progress tracking, these statistics are retrieved directly from LeetCode.
 
+Open your configured LeetCode profile in your default browser:
+
+```bash
+lc --open-profile
+```
+
 ## Technologies Used
 
 | Technology | Purpose |
@@ -356,6 +434,8 @@ Unlike local progress tracking, these statistics are retrieved directly from Lee
 | [Rand](https://crates.io/crates/rand) | Random problem selection. |
 | [Anyhow](https://crates.io/crates/anyhow) | Error handling and propagation. |
 | [TOML](https://crates.io/crates/toml) | Configuration and progress storage. |
+| [open](https://crates.io/crates/open) | Open URLs in the default browser. |
+| [toml_edit](https://crates.io/crates/toml_edit) | Edit TOML configuration. |
 | [num-format](https://crates.io/crates/num-format) | Human-readable number formatting. |
 
 ## Author
