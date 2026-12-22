@@ -4,7 +4,7 @@
 
 Your local LeetCode workspace companion.
 
-Leet is a command-line tool built in Rust that brings LeetCode into your local development environment. Fetch problems, discover new challenges, generate language-specific starter files, track your progress, and open problems directly in your preferred editor.
+Leet is a command-line tool built in Rust that brings LeetCode into your local development environment. Fetch problems, search by title, discover new challenges, generate language-specific starter files, track your progress, and open problems directly in your preferred editor.
 
 Spend less time setting up and more time solving problems.
 
@@ -12,6 +12,8 @@ Spend less time setting up and more time solving problems.
 
 - **Automatic Boilerplate Generation:** Fetch language-specific starter code directly from LeetCode.
 - **Daily Challenge:** Retrieve the current LeetCode daily challenge directly from the terminal.
+- **Problem Search:** Search cached problems by title, with optional difficulty filtering and result limits.
+- **Cross-Platform Release Builds:** Prebuilt executables for Windows, Linux, and macOS.
 - **Random Problem Selection:** Discover new problems with optional difficulty filtering.
 - **Attempted Problem Exclusion:** Random selection avoids problems you have already attempted locally.
 - **Interactive Problem Preview:** Preview a random problem or daily challenge before deciding whether to solve it.
@@ -30,13 +32,30 @@ Spend less time setting up and more time solving problems.
 
 ## Installation
 
-### Windows (no Rust needed)
+### Prebuilt binaries (no Rust needed)
 
-1. Download [`lc.exe`](https://github.com/Judah1604/Leet/releases/latest/download/lc.exe).
-2. Put it in a folder that's on your PATH (or add its folder to your PATH).
-3. Open a new terminal and run `lc 1`.
+Download the appropriate executable from the [latest release](https://github.com/Judah1604/Leet/releases/latest).
 
-Windows may show a "Windows protected your PC" warning because the file isn't code-signed yet. Choose **More info → Run anyway**.
+| Platform | Download |
+| :--- | :--- |
+| Windows (x64) | [`lc.exe`](https://github.com/Judah1604/Leet/releases/latest/download/lc.exe) |
+| Linux (x64) | [`lc-linux-x86_64`](https://github.com/Judah1604/Leet/releases/latest/download/lc-linux-x86_64) |
+| macOS (Intel) | [`lc-macos-x86_64`](https://github.com/Judah1604/Leet/releases/latest/download/lc-macos-x86_64) |
+| macOS (Apple Silicon) | [`lc-macos-aarch64`](https://github.com/Judah1604/Leet/releases/latest/download/lc-macos-aarch64) |
+
+**Windows:** Place `lc.exe` in a directory on your PATH, then open a new terminal and run `lc 1`. The executable may be unsigned; verify that it came from the official repository before running it.
+
+**Linux and macOS:** Rename the downloaded executable to `lc`, make it executable, and install it in a directory on your PATH. For example, on Linux x64:
+
+```bash
+mkdir -p ~/.local/bin
+mv lc-linux-x86_64 ~/.local/bin/lc
+chmod +x ~/.local/bin/lc
+export PATH="$HOME/.local/bin:$PATH"
+lc 1
+```
+
+On macOS, substitute the appropriate downloaded filename. Add the PATH export to your shell configuration to make it persistent if needed.
 
 ### With Cargo (any platform)
 
@@ -58,6 +77,12 @@ Fetch a problem by its LeetCode ID:
 
 ```bash
 lc 1
+```
+
+Search for problems by title:
+
+```bash
+lc search "binary tree"
 ```
 
 Discover a random problem:
@@ -134,7 +159,6 @@ default_language = "javascript"
 show_description = false
 open_in_editor = true
 default_editor = "zed"
-reuse_editor_window = true
 username = "johndoe"
 ```
 
@@ -145,7 +169,6 @@ username = "johndoe"
 | `show_description` | Whether to display problem descriptions in the terminal. |
 | `open_in_editor` | Whether to automatically open generated files. |
 | `default_editor` | Preferred code editor. |
-| `reuse_editor_window` | Preferred editor window reuse behaviour, where supported. |
 | `username` | LeetCode username used for retrieving statistics and opening your profile. |
 
 ## Usage
@@ -165,6 +188,26 @@ You can also specify a programming language:
 ```bash
 lc 224 --lang rust
 ```
+
+### Searching Problems
+
+Search the local problem cache by title:
+
+```bash
+lc search string
+lc search "binary tree"
+```
+
+Filter results by difficulty and limit the number of matches:
+
+```bash
+lc search string --difficulty easy --limit 30
+lc search "binary tree" --difficulty medium
+```
+
+Search uses the local cache rather than making a separate API request for each query. Use `lc update` to refresh the cache.
+
+Run `lc search --help` to view the available search options.
 
 ### Random Problems
 
@@ -242,6 +285,7 @@ Leet discovers solution files regardless of the configured default language. If 
 | `lc solved <ID>` | Mark a problem as solved. |
 | `lc unsolve <ID>` | Remove a problem's solved status. |
 | `lc delete <ID>` | Delete a problem and its tracking entry. |
+| `lc search <QUERY>` | Search cached problems by title. |
 | `lc random [DIFFICULTY]` | Select a random unattempted problem (defaults to all difficulties). |
 
 ### Available Flags
@@ -250,12 +294,15 @@ Leet discovers solution files regardless of the configured default language. If 
 | :--- | :--- |
 | `--lang <LANG>` | Override the default language when fetching a problem. |
 | `--update` | Refresh the cache before fetching a problem. |
+| `--difficulty <DIFFICULTY>` | Filter search results by difficulty. |
+| `--limit <NUMBER>` | Limit the number of search results. |
 | `--help` | Display help for Leet or a subcommand. |
 | `--version` | Display the installed version. |
 
 ```bash
 lc --help
 lc random --help
+lc search --help
 lc config --help
 ```
 
@@ -323,7 +370,7 @@ The cache is stored in a `problems.json` file inside your operating system's cac
 ### Cache Behaviour
 
 - **First Run:** Downloads the problem list and stores it locally.
-- **Subsequent Runs:** Uses cached problem information for lookups, random selection, and difficulty filtering.
+- **Subsequent Runs:** Uses cached problem information for lookups, title searches, random selection, and difficulty filtering.
 - **New Problems:** Automatically refreshes the cache when a requested problem ID exceeds the highest cached ID, subject to a refresh cooldown.
 - **Automatic Recovery:** Missing, corrupted, or incompatible caches can be rebuilt automatically.
 - **Manual Refresh:** Force a cache refresh whenever necessary.
