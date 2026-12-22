@@ -6,6 +6,30 @@ Leet is a command-line tool built in Rust that brings LeetCode into your local d
 
 Spend less time setting up and more time solving problems.
 
+## Installation
+
+### Windows (no Rust needed)
+
+1. Download [`lc.exe`](https://github.com/Judah1604/Leet/releases/latest/download/lc.exe).
+2. Put it in a folder that's on your PATH (or add its folder to your PATH).
+3. Open a new terminal and run `lc 1`.
+
+Windows may show a "Windows protected your PC" warning because the file isn't code-signed yet. Choose **More info → Run anyway**.
+
+### With Cargo (any platform)
+
+```bash
+cargo install --git https://github.com/Judah1604/Leet
+```
+
+### From source
+
+```bash
+git clone https://github.com/Judah1604/Leet.git
+cd Leet
+cargo install --path .
+```
+
 ## Features
 
 - **Automatic Boilerplate Generation:** Fetch language-specific starter code directly from LeetCode.
@@ -461,7 +485,6 @@ Built by Judah.
 ---
 
 Leet is an independent developer tool and is not officially affiliated with LeetCode.
-[Download Leet for Windows](https://github.com/Judah1604/Leet/releases/latest/download/lc.exe)
 
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![CLI](https://img.shields.io/badge/CLI-Tool-brightgreen?style=for-the-badge)](https://en.wikipedia.org/wiki/Command-line_interface)

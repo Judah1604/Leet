@@ -222,7 +222,7 @@ pub fn list_problems(config: &Config, filter: String) -> Result<()> {
                 if let Ok(id) = id.parse::<u64>() {
                     if !seen.insert(id) {
                         continue;
-                    }
+                    } 
                     let title = title.replace('-', " ");
 
                     if problems.attempted.contains(&id) && !problems.solved.contains(&id) {
