@@ -1,5 +1,8 @@
-use crate::config::Config;
+use crate::{
+    cache::{ProblemSummary, load_cache, refresh_cache}, config::Config, fetch_problem::proceed_with_problem,
+};
 use anyhow::{Context, Result};
+use inquire::Select;
 use serde::{Deserialize, Serialize};
 use std::{
     collections::HashSet,
@@ -222,7 +225,7 @@ pub fn list_problems(config: &Config, filter: String) -> Result<()> {
                 if let Ok(id) = id.parse::<u64>() {
                     if !seen.insert(id) {
                         continue;
-                    } 
+                    }
                     let title = title.replace('-', " ");
 
                     if problems.attempted.contains(&id) && !problems.solved.contains(&id) {
@@ -269,6 +272,80 @@ pub fn delete_problem(id: u64, config: &Config) -> Result<()> {
         println!(
             "The problem you are trying to remove isn't in your list, run lc --list to view your problem list."
         );
+    }
+
+    return Ok(());
+}
+
+struct Choice {
+    text: String,
+    problem: ProblemSummary,
+}
+
+impl std::fmt::Display for Choice {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.text)
+    }
+}
+
+pub fn search_problems(query: String, difficulty: String, limit: usize, config: &Config) -> Result<()> {
+    let query = query.to_lowercase();
+
+    let results: Vec<_>;
+
+    if difficulty == "all" {
+        results = match load_cache() {
+            Some(problems) => problems
+                .iter()
+                .cloned()
+                .filter(|p| p.title.to_lowercase().contains(&query))
+                .take(limit)
+                .collect(),
+            None => {
+                println!("Cache missing or invalid. Refreshing...");
+                refresh_cache()?
+            }
+        };
+    } else {
+        results = match load_cache() {
+            Some(problems) => problems
+                .iter()
+                .cloned()
+                .filter(|p| p.title.to_lowercase().contains(&query) && p.difficulty == difficulty)
+                .take(limit)
+                .collect(),
+            None => {
+                println!("Cache missing or invalid. Refreshing...");
+                refresh_cache()?
+            }
+        };
+    }
+
+    // println!("{:?}", results);
+    let results_len = results.len();
+
+    if results_len == 0 {
+        println!("Found zero results for {}.", query);
+    } else {
+        println!("Found {results_len} results for {}.", query);
+        let mut choices: Vec<Choice> = Vec::new();
+
+        for result in results {
+            let text = format!("{}: {:04}-{}", result.difficulty, result.id, result.title);
+            let item = Choice {
+                text: text,
+                problem: result,
+            };
+            choices.push(item);
+        }
+
+        let selected_problem = Select::new(
+            "Which would you like to work on?",
+            choices,
+        )
+        .prompt()?;
+
+        proceed_with_problem(&selected_problem.problem, config)?;
     }
 
     return Ok(());

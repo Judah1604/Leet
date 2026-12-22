@@ -12,17 +12,9 @@ mod open_problem;
 mod write_problem;
 
 use crate::{
-    config::EDITOR_CHOICES,
-    fetch_daily::fetch_daily,
-    fetch_problem::fetch_problem,
-    fetch_random::fetch_random,
-    fetch_stats::fetch_stats,
-    manage_problems::{
-        delete_problem, list_problems, load_problems, mark_attempted, mark_solved, mark_unsolved,
-        sync_problems,
-    },
-    open_editor::open_in_editor,
-    open_problem::open_problem,
+    config::EDITOR_CHOICES, fetch_daily::fetch_daily, fetch_problem::fetch_problem, fetch_random::fetch_random, fetch_stats::fetch_stats, manage_problems::{
+        delete_problem, list_problems, load_problems, mark_attempted, mark_solved, mark_unsolved, search_problems, sync_problems,
+    }, open_editor::open_in_editor, open_problem::open_problem,
 };
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
@@ -112,6 +104,15 @@ enum Commands {
     Config {
         #[command(subcommand)]
         action: ConfigAction,
+    },
+    Search {
+        query: String,
+    
+        #[arg(short, long, value_enum, default_value = "all")]
+        difficulty: Difficulty,
+    
+        #[arg(short, long, default_value_t = 20)]
+        limit: usize,
     },
 }
 
@@ -275,6 +276,21 @@ fn main() -> Result<()> {
             } else {
                 println!("Problem {id} wasnt deleted.")
             }
+            return Ok(());
+        }
+        Some(Commands::Search { query, difficulty, limit }) => {
+            println!("Searching problems for {}...", query);
+
+            let difficulty_text: String;
+            match difficulty {
+                Difficulty::All => difficulty_text = "all".to_string(),
+                Difficulty::Easy => difficulty_text = "Easy".to_string(),
+                Difficulty::Medium => difficulty_text = "Medium".to_string(),
+                Difficulty::Hard => difficulty_text = "Hard".to_string(),
+            }
+
+            search_problems(query, difficulty_text, limit, &config)?;
+            
             return Ok(());
         }
         Some(Commands::Stats) => {
