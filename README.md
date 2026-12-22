@@ -1,3 +1,5 @@
+![Leet demo](demo.gif)
+
 # Leet
 
 Your local LeetCode workspace companion.
