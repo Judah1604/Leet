@@ -14,7 +14,7 @@ pub const LANGUAGE_CHOICES: &[&str] = &[
     "c",
 ];
 pub const EDITOR_CHOICES: &[&str] = &[
-    "zed", "vscode", "cursor", "neovim", "vim", "sublime", "helix", "windsurf", "emacs",
+    "zed", "vscode", "cursor", "neovim", "vim", "sublime", "helix", "pycharm", "nano", "windsurf", "emacs",
 ];
 
 #[derive(Serialize, Deserialize)]
