@@ -6,6 +6,26 @@ Leet is a command-line tool built in Rust that brings LeetCode into your local d
 
 Spend less time setting up and more time solving problems.
 
+## Features
+
+- **Automatic Boilerplate Generation:** Fetch language-specific starter code directly from LeetCode.
+- **Daily Challenge:** Retrieve the current LeetCode daily challenge directly from the terminal.
+- **Random Problem Selection:** Discover new problems with optional difficulty filtering.
+- **Attempted Problem Exclusion:** Random selection avoids problems you have already attempted locally.
+- **Interactive Problem Preview:** Preview a random problem or daily challenge before deciding whether to solve it.
+- **Rich Terminal Rendering:** Display formatted problem descriptions using Markdown rendering.
+- **Multi-Language Support:** JavaScript, TypeScript, Rust, Python, C++, Java, Go, and C.
+- **Editor Integration:** Open generated files directly in your preferred editor.
+- **Multi-Language Solution Discovery:** Open existing solutions regardless of language, with interactive selection when multiple files exist.
+- **Browser Integration:** Open problems and your LeetCode profile in your default browser.
+- **Window Preferences:** Choose whether to reuse an existing editor window or open a new one.
+- **Local Caching:** Cache problem metadata and descriptions for faster retrieval.
+- **Automatic Cache Recovery:** Rebuild missing or incompatible cache files.
+- **Progress Tracking:** Track, list, and manage attempted and solved problems locally.
+- **User Statistics:** View your LeetCode ranking and accepted submission counts.
+- **Overwrite Protection:** Prevent accidental overwriting of existing solutions.
+- **Configurable Defaults:** View and edit persistent configuration directly in the terminal or open it in your preferred editor.
+
 ## Installation
 
 ### Windows (no Rust needed)
@@ -29,56 +49,6 @@ git clone https://github.com/Judah1604/Leet.git
 cd Leet
 cargo install --path .
 ```
-
-## Features
-
-- **Automatic Boilerplate Generation:** Fetch language-specific starter code directly from LeetCode.
-- **Daily Challenge:** Retrieve the current LeetCode daily challenge directly from the terminal.
-- **Random Problem Selection:** Discover new problems with optional difficulty filtering.
-- **Attempted Problem Exclusion:** Random selection avoids problems you have already attempted locally.
-- **Interactive Problem Preview:** Preview a random problem or daily challenge before deciding whether to solve it.
-- **Rich Terminal Rendering:** Display formatted problem descriptions using Markdown rendering.
-- **Multi-Language Support:** JavaScript, TypeScript, Rust, Python, C++, Java, Go, and C.
-- **Editor Integration:** Open generated files directly in your preferred editor.
-- **Multi-Language Solution Discovery:** Open existing solutions regardless of language, with interactive selection when multiple files exist.
-- **Browser Integration:** Open problems and your LeetCode profile in your default browser.
-- **Window Preferences:** Choose whether to reuse an existing editor window or open a new one.
-- **Local Caching:** Cache problem metadata and descriptions for faster retrieval.
-- **Automatic Cache Recovery:** Rebuild missing or incompatible cache files.
-- **Progress Tracking:** Track, list, and manage attempted and solved problems locally.
-- **User Statistics:** View your LeetCode ranking and accepted submission counts.
-- **Overwrite Protection:** Prevent accidental overwriting of existing solutions.
-- **Configurable Defaults:** View and edit persistent configuration directly in the terminal or open it in your preferred editor.
-
-## Installation
-
-Ensure you have [Rust and Cargo](https://rustup.rs/) installed.
-
-Clone the repository:
-
-```bash
-git clone https://github.com/Judah1604/Leet.git
-cd Leet
-```
-
-Install Leet globally using Cargo:
-
-```bash
-cargo install --path .
-```
-
-Alternatively, build the executable manually:
-
-```bash
-cargo build --release
-```
-
-The compiled binary will be available at:
-
-- Windows: `target/release/lc.exe`
-- Linux and macOS: `target/release/lc`
-
-You can move the executable to a directory in your system PATH for global access.
 
 ## Quick Start
 
