@@ -59,11 +59,14 @@ enum Difficulty {
     args_conflicts_with_subcommands = true
 )]
 struct Args {
+    /// Problem number to fetch (asked for if omitted)
     code: Option<u64>,
 
+    /// Language to use (overrides your default)
     #[arg(long)]
     lang: Option<String>,
 
+    /// Refresh the problem cache before fetching
     #[arg(long)]
     update: bool,
 
@@ -73,38 +76,51 @@ struct Args {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
+    /// Show your LeetCode stats (needs a username in the config)
     Stats,
+    /// List problems from your local progress log
     List {
         #[arg(value_enum, default_value = "attempted")]
         list_type: ListType,
     },
+    /// Sync the progress log with the files in your workspace
     Sync,
+    /// Refresh the local problem cache
     Update,
+    /// Fetch today's daily challenge
     Daily,
+    /// Open your LeetCode profile in the browser
     Profile,
+    /// Open a problem in the browser or your editor
     Open {
         id: u64,
 
         #[arg(value_enum)]
         target: Open,
     },
+    /// Delete a problem's file and its tracking entry
     Delete {
         id: u64,
     },
+    /// Mark a problem as solved
     Solved {
         id: u64,
     },
+    /// Remove a problem's solved status
     Unsolve {
         id: u64,
     },
+    /// Pick a random unattempted problem
     Random {
         #[arg(value_enum, default_value = "all")]
         difficulty: Difficulty,
     },
+    /// Show or edit the configuration
     Config {
         #[command(subcommand)]
         action: ConfigAction,
     },
+    /// Search the cached problem list
     Search {
         query: String,
     
