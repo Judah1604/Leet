@@ -1,5 +1,7 @@
 use crate::{
-    cache::{ProblemSummary, load_cache, refresh_cache}, config::Config, fetch_problem::proceed_with_problem,
+    cache::{ProblemSummary, load_cache, refresh_cache},
+    config::Config,
+    fetch_problem::proceed_with_problem,
 };
 use anyhow::{Context, Result};
 use inquire::Select;
@@ -288,7 +290,12 @@ impl std::fmt::Display for Choice {
     }
 }
 
-pub fn search_problems(query: String, difficulty: String, limit: usize, config: &Config) -> Result<()> {
+pub fn search_problems(
+    query: String,
+    difficulty: String,
+    limit: usize,
+    config: &Config,
+) -> Result<()> {
     let query = query.to_lowercase();
 
     let results: Vec<_>;
@@ -339,11 +346,7 @@ pub fn search_problems(query: String, difficulty: String, limit: usize, config: 
             choices.push(item);
         }
 
-        let selected_problem = Select::new(
-            "Which would you like to work on?",
-            choices,
-        )
-        .prompt()?;
+        let selected_problem = Select::new("Which would you like to work on?", choices).prompt()?;
 
         proceed_with_problem(&selected_problem.problem, config)?;
     }

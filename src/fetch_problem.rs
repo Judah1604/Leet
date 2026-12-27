@@ -1,5 +1,10 @@
 use crate::{
-    cache::{self, ProblemSummary}, config::Config, fetch_editor::{find_editor, Editor}, fetch_lang::{find_lang, Lang}, manage_problems::mark_attempted, write_problem::write_problem
+    cache::{self, ProblemSummary},
+    config::Config,
+    fetch_editor::{Editor, find_editor},
+    fetch_lang::{Lang, find_lang},
+    manage_problems::mark_attempted,
+    write_problem::write_problem,
 };
 use anyhow::Result;
 use inquire::Confirm;

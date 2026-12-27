@@ -12,7 +12,7 @@ use std::{fs::read_dir, path::PathBuf};
 
 struct Choice {
     text: String,
-    ext: String
+    ext: String,
 }
 
 impl std::fmt::Display for Choice {
@@ -88,15 +88,14 @@ pub fn open_problem(id: u64, filter: String, config: &Config) -> Result<()> {
                     anyhow::bail!("Unsupported language: {0}", &ext);
                 };
                 let text = format!("{} — {:04}-{}.{}", lang.slug, problem.id, problem.slug, ext);
-                let item = Choice { text: text, ext: ext};
+                let item = Choice {
+                    text: text,
+                    ext: ext,
+                };
                 choices.push(item);
             }
 
-            let selected_problem = Select::new(
-                "What file should be opened?",
-                choices,
-            )
-            .prompt()?;
+            let selected_problem = Select::new("What file should be opened?", choices).prompt()?;
 
             let ext = selected_problem.ext;
 
