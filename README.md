@@ -1,5 +1,7 @@
 ![Leet demo](demo.gif)
 
+[![Listed in ToolIndex](https://toolindex.org/badges/leet.svg)](https://toolindex.org/tools/leet/)
+
 # Leet
 
 Your local LeetCode workspace companion.
