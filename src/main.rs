@@ -12,9 +12,18 @@ mod open_problem;
 mod write_problem;
 
 use crate::{
-    config::EDITOR_CHOICES, fetch_daily::fetch_daily, fetch_problem::fetch_problem, fetch_random::fetch_random, fetch_stats::fetch_stats, manage_problems::{
-        delete_problem, list_problems, load_problems, mark_attempted, mark_solved, mark_unsolved, search_problems, sync_problems,
-    }, open_editor::open_in_editor, open_problem::open_problem,
+    cache::{load_cache, refresh_cache},
+    config::EDITOR_CHOICES,
+    fetch_daily::fetch_daily,
+    fetch_problem::{fetch_problem, proceed_with_problem},
+    fetch_random::fetch_random,
+    fetch_stats::fetch_stats,
+    manage_problems::{
+        delete_problem, list_problems, load_problems, mark_attempted, mark_solved, mark_unsolved,
+        search_problems, sync_problems,
+    },
+    open_editor::open_in_editor,
+    open_problem::open_problem,
 };
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
@@ -99,17 +108,11 @@ enum Commands {
         target: Open,
     },
     /// Delete a problem's file and its tracking entry
-    Delete {
-        id: u64,
-    },
+    Delete { id: u64 },
     /// Mark a problem as solved
-    Solved {
-        id: u64,
-    },
+    Solved { id: u64 },
     /// Remove a problem's solved status
-    Unsolve {
-        id: u64,
-    },
+    Unsolve { id: u64 },
     /// Pick a random unattempted problem
     Random {
         #[arg(value_enum, default_value = "all")]
@@ -123,10 +126,10 @@ enum Commands {
     /// Search the cached problem list
     Search {
         query: String,
-    
+
         #[arg(short, long, value_enum, default_value = "all")]
         difficulty: Difficulty,
-    
+
         #[arg(short, long, default_value_t = 20)]
         limit: usize,
     },
@@ -294,7 +297,11 @@ fn main() -> Result<()> {
             }
             return Ok(());
         }
-        Some(Commands::Search { query, difficulty, limit }) => {
+        Some(Commands::Search {
+            query,
+            difficulty,
+            limit,
+        }) => {
             println!("Searching problems for {}...", query);
 
             let difficulty_text: String;
@@ -306,7 +313,7 @@ fn main() -> Result<()> {
             }
 
             search_problems(query, difficulty_text, limit, &config)?;
-            
+
             return Ok(());
         }
         Some(Commands::Stats) => {
@@ -346,34 +353,28 @@ fn main() -> Result<()> {
     mark_attempted(code, &config)?;
 
     if config_slug {
-        let lang_slug = args.lang.as_deref().unwrap_or(&config.default_language);
-        let Some(lang) = find_lang(lang_slug) else {
-            anyhow::bail!("Unsupported language: {lang_slug}");
-        };
-        let Some(editor) = find_editor(&config.default_editor) else {
-            anyhow::bail!("Unsupported editor: {0}", config.default_editor);
-        };
-
-        let reuse_editor_prompt = Confirm::new("Reuse existing editor window?")
-            .with_default(true)
-            .prompt()?;
-
-        match fetch_problem(
-            code,
-            &lang,
-            config.open_in_editor,
-            config.show_description,
-            config.directory,
-            args.update,
-            editor,
-            reuse_editor_prompt,
-        ) {
-            Ok(d) => d,
-            Err(e) => {
-                println!("Error occurred in fetching problem: {e:#}");
-                return Ok(());
+        let problems = match load_cache() {
+            Some(problems) => problems,
+            None => {
+                println!("Cache missing or invalid. Refreshing...");
+                refresh_cache()?
             }
         };
+
+        let selected = problems.iter().find(|p| p.id == code);
+
+        match selected {
+            Some(problem) => {
+                println!("Found leetcode problem!");
+                println!("  #{} — {}", code, problem.title);
+                println!("  Difficulty: {}\n", problem.difficulty);
+
+                proceed_with_problem(problem, &config)?;
+            }
+            None => {
+                println!("Couldn't fetch problem.")
+            }
+        }
     } else {
         let dir_slug = Text::new("New Directory?")
             .with_placeholder("eg: C:/Users/HP/Documents/GitHub/LeetCode")
