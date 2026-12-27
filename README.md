@@ -1,6 +1,8 @@
 ![Leet demo](demo.gif)
 
 [![Listed in ToolIndex](https://toolindex.org/badges/leet.svg)](https://toolindex.org/tools/leet/)
+[![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![CLI](https://img.shields.io/badge/CLI-Tool-brightgreen?style=for-the-badge)](https://en.wikipedia.org/wiki/Command-line_interface)
 
 # Leet
 
@@ -507,5 +509,3 @@ Built by Judah.
 
 Leet is an independent developer tool and is not officially affiliated with LeetCode.
 
-[![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
-[![CLI](https://img.shields.io/badge/CLI-Tool-brightgreen?style=for-the-badge)](https://en.wikipedia.org/wiki/Command-line_interface)
